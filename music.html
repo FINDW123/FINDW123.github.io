@@ -358,7 +358,9 @@
   function setTrackText(t, n) {
     titleEl.textContent = t;
     titleEl.title = t;
-    counterEl.textContent = (n || 1) + ' / ' + PLAYLISTS[mode].count;
+    counterEl.textContent = shuffle
+      ? ('셔플 · ' + PLAYLISTS[mode].count + '곡')
+      : ((n || 1) + ' / ' + PLAYLISTS[mode].count);
   }
 
   function tidy(t) {
@@ -484,6 +486,7 @@
     shuffleBtn.setAttribute('aria-pressed', shuffle ? 'true' : 'false');
     applyShuffle();
     if (isPlaying()) safe(function () { player.playVideo(); });
+    refreshTrack();
   }
 
   function setMode(m) {
