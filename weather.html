@@ -50,7 +50,7 @@
     position: relative; isolation: isolate;
     width: 100%; max-width: 860px; height: 100%; max-height: 420px;
     display: flex; flex-direction: column;
-    padding: 12px 15px 10px;
+    padding: 13px 16px 11px;
     border-radius: var(--radius);
     border: 1px solid var(--line);
     background:
@@ -136,10 +136,10 @@
   .hero {
     flex: none;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    margin-top: 8px;
+    margin-top: 9px;
   }
   .now { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .wx { flex: none; width: 64px; height: 64px; display: grid; place-items: center; }
+  .wx { flex: none; width: 68px; height: 68px; display: grid; place-items: center; }
   .wx svg {
     width: 100%; height: 100%; display: block;
     filter: drop-shadow(0 6px 10px rgba(99, 102, 241, .22));
@@ -150,11 +150,11 @@
     display: flex; align-items: flex-start;
     line-height: .92; letter-spacing: -.05em; font-weight: 700; color: var(--ink);
   }
-  .temp { font-size: 48px; font-variant-numeric: tabular-nums; }
-  .deg { font-size: 24px; margin-top: 3px; margin-left: 1px; color: var(--ink-2); }
+  .temp { font-size: 50px; font-variant-numeric: tabular-nums; }
+  .deg { font-size: 25px; margin-top: 3px; margin-left: 1px; color: var(--ink-2); }
   .cond {
     margin-top: 2px;
-    font-size: 12px; font-weight: 600; letter-spacing: -.012em; line-height: 1.25;
+    font-size: 12.5px; font-weight: 600; letter-spacing: -.012em; line-height: 1.25;
     color: var(--sub); white-space: nowrap;
   }
   .cond #condLabel { color: var(--ink-2); font-weight: 700; }
@@ -164,7 +164,7 @@
   .chips { flex: none; display: flex; align-items: stretch; gap: 5px; }
   .chip {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    min-width: 54px; padding: 5px 9px 6px;
+    min-width: 54px; padding: 6px 10px 7px;
     border-radius: 13px;
     background: rgba(255, 255, 255, .52);
     border: 1px solid rgba(255, 255, 255, .78);
@@ -172,12 +172,12 @@
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   }
   .chip .k {
-    font-size: 9px; font-weight: 700; letter-spacing: .01em; line-height: 1.25;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .01em; line-height: 1.25;
     color: rgba(61, 76, 105, .56); white-space: nowrap;
   }
   .chip .v {
     display: inline-flex; align-items: baseline; gap: 2px;
-    font-size: 12.5px; font-weight: 700; line-height: 1.2; color: var(--ink-2);
+    font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--ink-2);
     font-variant-numeric: tabular-nums; white-space: nowrap;
   }
   .chip .ar { font-style: normal; font-size: 7px; line-height: 1; position: relative; top: -1px; }
@@ -191,12 +191,12 @@
   .tip {
     flex: none;
     display: flex; align-items: center; gap: 6px;
-    margin-top: 7px; padding: 5px 11px 5px 9px;
+    margin-top: 8px; padding: 6px 12px 6px 10px;
     border-radius: 999px;
     background: linear-gradient(100deg, rgba(255, 255, 255, .68), rgba(255, 255, 255, .44));
     border: 1px solid rgba(255, 255, 255, .80);
     box-shadow: 0 1px 0 rgba(255, 255, 255, .75) inset, 0 5px 12px -10px rgba(99, 102, 241, .45);
-    font-size: 11.5px; font-weight: 600; letter-spacing: -.012em; line-height: 1.3;
+    font-size: 12px; font-weight: 600; letter-spacing: -.012em; line-height: 1.3;
     color: var(--ink-2); white-space: nowrap; overflow: hidden;
   }
   .tip .bunny {
@@ -208,7 +208,7 @@
 
   /* clean thin divider */
   .divider {
-    flex: none; height: 1px; margin: 8px 4px 5px;
+    flex: none; height: 1px; margin: 9px 4px 6px;
     background: linear-gradient(90deg, rgba(100, 116, 139, 0), rgba(100, 116, 139, .22) 18%, rgba(100, 116, 139, .22) 82%, rgba(100, 116, 139, 0));
   }
 
@@ -222,8 +222,8 @@
   }
   .fday {
     position: relative;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px;
-    padding: 7px 2px 8px; border-radius: 14px; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 6px 2px; border-radius: 14px; min-width: 0;
   }
   .fday + .fday::before {
     content: ""; position: absolute; left: 0; top: 14%; bottom: 14%; width: 1px;
@@ -233,14 +233,14 @@
     display: flex; align-items: baseline; gap: 3px;
     line-height: 1.15; white-space: nowrap;
   }
-  .fday .dow { font-size: 11px; font-weight: 700; color: var(--ink-2); letter-spacing: -.01em; }
-  .fday .date { font-size: 9.5px; font-weight: 600; color: rgba(61, 76, 105, .5); font-variant-numeric: tabular-nums; }
+  .fday .dow { font-size: 11.5px; font-weight: 700; color: var(--ink-2); letter-spacing: -.01em; }
+  .fday .date { font-size: 10px; font-weight: 600; color: rgba(61, 76, 105, .5); font-variant-numeric: tabular-nums; }
   .fday.tomorrow .dow { color: #4f6ef7; }
-  .fday .ic { width: 30px; height: 30px; flex: none; display: grid; place-items: center; margin: 1px 0; }
+  .fday .ic { width: clamp(30px, 10.5vh, 44px); height: clamp(30px, 10.5vh, 44px); flex: none; display: grid; place-items: center; margin: 1px 0; }
   .fday .ic svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(99, 102, 241, .16)); }
   .fday .tt {
     display: flex; align-items: baseline; gap: 3px;
-    font-size: 11.5px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+    font-size: 12px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
   }
   .fday .hi { font-weight: 700; color: var(--ink); }
   .fday .lo { font-weight: 600; color: rgba(61, 76, 105, .48); }
@@ -261,12 +261,12 @@
   /* ══════════════════════════════════════════════════════════
      Narrow columns (small phone / folded screen)
      ══════════════════════════════════════════════════════════ */
-  @container (max-width: 355px) {
+  @container (max-width: 430px) {
     .card { padding: 10px 10px 8px; }
     .seg button { font-size: 10.5px; padding: 4px 8px; }
     .stamp { font-size: 9.5px; padding: 3px 6px; gap: 3px; }
     .stamp svg { width: 9px; height: 9px; }
-    .hero { margin-top: 6px; gap: 6px; }
+    .hero { margin-top: 7px; gap: 6px; }
     .now { gap: 5px; }
     .wx { width: 52px; height: 52px; }
     .temp { font-size: 40px; }
@@ -278,13 +278,14 @@
     .chip .v { font-size: 11px; gap: 1px; }
     .chip .ar { font-size: 6px; }
     .chip .drop { font-size: 7.5px; }
-    .tip { margin-top: 6px; padding: 4px 8px 4px 7px; font-size: 10.5px; gap: 4px; }
-    .tip .bunny { font-size: 11.5px; }
-    .divider { margin: 6px 3px 4px; }
-    .fday .dow { font-size: 10px; }
-    .fday .date { font-size: 8.5px; }
-    .fday .ic { width: 26px; height: 26px; }
-    .fday .tt { font-size: 10.5px; gap: 2px; }
+    .tip { margin-top: 6px; padding: 5px 9px 5px 8px; font-size: 11px; gap: 4px; }
+    .tip .bunny { font-size: 12px; }
+    .divider { margin: 7px 3px 4px; }
+    .fday { padding: 5px 2px; gap: 3px; }
+    .fday .dow { font-size: 10.5px; }
+    .fday .date { font-size: 9px; }
+    .fday .ic { width: clamp(26px, 9vh, 36px); height: clamp(26px, 9vh, 36px); }
+    .fday .tt { font-size: 11px; gap: 2px; }
   }
   @container (max-width: 279px) {
     .fday .date { display: none; }
@@ -313,7 +314,7 @@
     .fday { gap: 3px; }
     .fday .dow { font-size: 12px; }
     .fday .date { font-size: 10.5px; }
-    .fday .ic { width: 34px; height: 34px; }
+    .fday .ic { width: clamp(34px, 10.5vh, 44px); height: clamp(34px, 10.5vh, 44px); }
     .fday .tt { font-size: 12.5px; gap: 4px; }
   }
 
@@ -332,9 +333,6 @@
     .divider { margin: 10px 4px 8px; }
     .fday { gap: 4px; padding: 9px 2px 10px; }
     .fday .ic { width: 44px; height: 44px; }
-    .fday .dow { font-size: 12px; }
-    .fday .date { font-size: 10.5px; }
-    .fday .tt { font-size: 12.5px; }
   }
   @media (max-height: 286px) {
     .card { padding: 8px 12px 7px; }
@@ -344,8 +342,8 @@
     .deg { font-size: 19px; }
     .tip { margin-top: 5px; padding: 4px 9px 4px 8px; font-size: 10.5px; }
     .divider { margin: 5px 4px 3px; }
-    .fday { padding: 5px 2px 6px; }
-    .fday .ic { width: 24px; height: 24px; }
+    .fday { padding: 4px 2px; }
+    .fday .ic { width: 26px; height: 26px; }
   }
 
   @keyframes spin { to { transform: rotate(360deg); } }
