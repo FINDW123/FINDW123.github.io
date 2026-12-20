@@ -332,7 +332,7 @@
   var segBtns = Array.prototype.slice.call(document.querySelectorAll('.seg button'));
 
   var mode = 'nj', shuffle = true, ready = false, failed = false, player = null,
-      pendingPlay = false, hasPlayed = false, lastState = -1, errors = 0,
+      pendingPlay = false, pendingModePlay = false, hasPlayed = false, lastState = -1, errors = 0,
       apiRequested = false, apiTimer = 0, rafId = 0, curVid = '', curSrc = '';
 
   /* ───────── UI ───────── */
@@ -491,22 +491,25 @@
 
   function setMode(m) {
     if (m === mode || !PLAYLISTS[m]) return;
+    var was = isPlaying();
     mode = m;
     syncMode();
     if (!ready || !player) return;
     var pl = PLAYLISTS[mode];
-    var was = isPlaying();
     errors = 0;
-    if (was) {
-      safe(function () { player.loadPlaylist({ list: pl.id, listType: 'playlist', index: 0 }); });
-      applyShuffle();
-      safe(function () { player.playVideo(); });
-    } else {
-      safe(function () { player.cuePlaylist({ list: pl.id, listType: 'playlist', index: 0 }); });
-      applyShuffle();
-    }
-    setTimeout(refreshTrack, 500);
-    setTimeout(refreshTrack, 1200);
+    pendingModePlay = was;
+    /* cuePlaylist replaces the current playlist; onStateChange(5) applies shuffle and resumes if it was playing */
+    safe(function () { player.cuePlaylist({ list: pl.id, listType: 'playlist', index: 0 }); });
+    setTimeout(function () {
+      if (pendingModePlay) {
+        pendingModePlay = false;
+        applyShuffle();
+        if (ready) safe(function () { player.playVideo(); });
+      }
+      refreshTrack();
+    }, 2500);
+    setTimeout(refreshTrack, 600);
+    setTimeout(refreshTrack, 1400);
   }
 
   /* ───────── YouTube IFrame API ───────── */
@@ -586,6 +589,11 @@
       barEl.style.transform = 'scaleX(1)';
       refreshTrack();
     } else if (lastState === 5 || lastState === -1) {
+      if (lastState === 5 && pendingModePlay) {
+        pendingModePlay = false;
+        applyShuffle();
+        safe(function () { player.playVideo(); });
+      }
       refreshTrack();
     }
     paint();
