@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>쿠쿠 ↔ 구름</title>
 <style>
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; box-sizing: border-box; background: #171a33; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; box-sizing: border-box; background: transparent; }
   *, *::before, *::after { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
   .app {
@@ -15,6 +15,8 @@
     display: flex; flex-direction: column;
     overflow: hidden; overflow-x: hidden;
     background: #171a33; color: #fff;
+    border-radius: 28px;
+    border: 2px solid rgba(255, 255, 255, 0.14);
   }
   .head {
     flex: 0 0 auto;
