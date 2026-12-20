@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark light">
+<title>🐰 Tokki Weather — 가산동 · 상암동</title>
+<!--
+  Tokki Weather · pastel glassmorphic weather widget for Notion (GYUJIN's STUDIO · 2027)
+  Live data: Open-Meteo (no API key, CORS-friendly)
+  Cities: 🏠 가산동 (37.4749, 126.8934) · 🎬 상암동 (37.5795, 126.8902)
+  Designed to fit Notion's ~320px embed height with zero scrolling or clipping.
+-->
+<style>
+  :root {
+    color-scheme: dark light;
+    --ink: #1c2740;
+    --ink-2: #33415c;
+    --sub: rgba(61, 76, 105, .64);
+    --line: rgba(255, 255, 255, .78);
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: transparent; overflow: hidden;
+  }
+  @media (prefers-color-scheme: dark) {
+    html, body { background: #191919; }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+      "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color: var(--ink);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     App stack — one cohesive card filling the embed viewport
+     ══════════════════════════════════════════════════════════ */
+  .app {
+    width: 100%; height: 100vh; height: 100dvh;
+    padding: 4px;
+    display: flex; align-items: center; justify-content: center;
+    container-type: inline-size;
+  }
+  .card {
+    position: relative; isolation: isolate;
+    width: 100%; max-width: 860px; height: 100%; max-height: 620px;
+    display: flex; flex-direction: column;
+    padding: 12px 15px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(120% 170% at 0% 0%, rgba(255, 255, 255, .94) 0%, rgba(255, 255, 255, 0) 54%),
+      radial-gradient(90% 150% at 100% 100%, rgba(251, 207, 232, .74) 0%, rgba(251, 207, 232, 0) 62%),
+      radial-gradient(70% 130% at 100% 0%, rgba(191, 219, 254, .58) 0%, rgba(191, 219, 254, 0) 60%),
+      linear-gradient(118deg, #dbeafe 0%, #e9edff 46%, #fce7f3 100%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, .85) inset,
+      0 -1px 0 rgba(255, 255, 255, .35) inset,
+      0 18px 40px -18px rgba(99, 102, 241, .40),
+      0 8px 22px -12px rgba(236, 72, 153, .24);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    overflow: hidden;
+  }
+  /* thin glass highlight across the top */
+  .card::before {
+    content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .95), rgba(255, 255, 255, 0));
+    pointer-events: none; z-index: 2;
+  }
+  /* soft pastel light orbs */
+  .card::after {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(36% 46% at 84% 12%, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, 0) 70%),
+      radial-gradient(30% 42% at 12% 96%, rgba(196, 181, 253, .30) 0%, rgba(196, 181, 253, 0) 72%);
+  }
+  .card > * { position: relative; z-index: 1; }
+
+  /* ══════════════════════════════════════════════════════════
+     Top row · location pill tabs + refresh stamp
+     ══════════════════════════════════════════════════════════ */
+  .top {
+    flex: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .seg {
+    display: inline-flex; gap: 2px; padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .44);
+    border: 1px solid rgba(255, 255, 255, .78);
+    box-shadow: inset 0 1px 2px rgba(100, 116, 139, .12), 0 1px 0 rgba(255, 255, 255, .55);
+  }
+  .seg button {
+    -webkit-appearance: none; appearance: none; border: 0; background: transparent;
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+    padding: 4px 11px; border-radius: 999px;
+    font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.012em; line-height: 1.2;
+    color: #5b6c8f; white-space: nowrap; cursor: pointer;
+    transition: background .22s ease, color .22s ease, box-shadow .22s ease;
+  }
+  .seg button:hover { color: var(--ink-2); }
+  .seg button.active {
+    background: #fff; color: var(--ink);
+    box-shadow: 0 1px 4px rgba(100, 116, 139, .26), 0 0 0 .5px rgba(100, 116, 139, .06);
+  }
+  .seg button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(147, 197, 253, .95);
+  }
+  .stamp {
+    -webkit-appearance: none; appearance: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 8px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .7);
+    background: rgba(255, 255, 255, .42);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset;
+    font: inherit; font-size: 10px; font-weight: 600; letter-spacing: -.01em;
+    color: rgba(61, 76, 105, .66); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: background .2s ease, color .2s ease;
+  }
+  .stamp:hover { background: rgba(255, 255, 255, .66); color: var(--ink-2); }
+  .stamp:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(147, 197, 253, .95); }
+  .stamp svg { width: 10px; height: 10px; flex: none; display: block; }
+  .stamp.loading svg { animation: spin .9s linear infinite; }
+
+  /* ══════════════════════════════════════════════════════════
+     Hero · current conditions + today's chips
+     ══════════════════════════════════════════════════════════ */
+  .hero {
+    flex: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 8px;
+  }
+  .now { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .wx { flex: none; width: 64px; height: 64px; display: grid; place-items: center; }
+  .wx svg {
+    width: 100%; height: 100%; display: block;
+    filter: drop-shadow(0 6px 10px rgba(99, 102, 241, .22));
+    animation: bob 5.5s ease-in-out infinite;
+  }
+  .tm { min-width: 0; }
+  .temp-row {
+    display: flex; align-items: flex-start;
+    line-height: .92; letter-spacing: -.05em; font-weight: 700; color: var(--ink);
+  }
+  .temp { font-size: 48px; font-variant-numeric: tabular-nums; }
+  .deg { font-size: 24px; margin-top: 3px; margin-left: 1px; color: var(--ink-2); }
+  .cond {
+    margin-top: 2px;
+    font-size: 12px; font-weight: 600; letter-spacing: -.012em; line-height: 1.25;
+    color: var(--sub); white-space: nowrap;
+  }
+  .cond #condLabel { color: var(--ink-2); font-weight: 700; }
+  .cond .sep { margin: 0 4px; opacity: .45; }
+  .cond b { color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .chips { flex: none; display: flex; align-items: stretch; gap: 5px; }
+  .chip {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    min-width: 54px; padding: 5px 9px 6px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .52);
+    border: 1px solid rgba(255, 255, 255, .78);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 4px 10px -8px rgba(99, 102, 241, .40);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .chip .k {
+    font-size: 9px; font-weight: 700; letter-spacing: .01em; line-height: 1.25;
+    color: rgba(61, 76, 105, .56); white-space: nowrap;
+  }
+  .chip .v {
+    display: inline-flex; align-items: baseline; gap: 2px;
+    font-size: 12.5px; font-weight: 700; line-height: 1.2; color: var(--ink-2);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .chip .ar { font-style: normal; font-size: 7px; line-height: 1; position: relative; top: -1px; }
+  .chip .ar.up { color: #f472b6; }
+  .chip .ar.dn { color: #60a5fa; }
+  .chip .drop { font-size: 8.5px; line-height: 1; }
+
+  /* ══════════════════════════════════════════════════════════
+     Tokki tip line
+     ══════════════════════════════════════════════════════════ */
+  .tip {
+    flex: none;
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 7px; padding: 5px 11px 5px 9px;
+    border-radius: 999px;
+    background: linear-gradient(100deg, rgba(255, 255, 255, .68), rgba(255, 255, 255, .44));
+    border: 1px solid rgba(255, 255, 255, .80);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .75) inset, 0 5px 12px -10px rgba(99, 102, 241, .45);
+    font-size: 11.5px; font-weight: 600; letter-spacing: -.012em; line-height: 1.3;
+    color: var(--ink-2); white-space: nowrap; overflow: hidden;
+  }
+  .tip .bunny {
+    flex: none; font-size: 13px; line-height: 1;
+    filter: drop-shadow(0 1px 2px rgba(99, 102, 241, .22));
+    animation: bob 4.2s ease-in-out infinite;
+  }
+  .tip #tipText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+  /* clean thin divider */
+  .divider {
+    flex: none; height: 1px; margin: 8px 4px 5px;
+    background: linear-gradient(90deg, rgba(100, 116, 139, 0), rgba(100, 116, 139, .16) 18%, rgba(100, 116, 139, .16) 82%, rgba(100, 116, 139, 0));
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     5-day compact forecast strip (tomorrow → +4, includes 🎄 12/25)
+     ══════════════════════════════════════════════════════════ */
+  .forecast {
+    flex: 1 1 auto; min-height: 0;
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch;
+    margin: 0 -2px;
+  }
+  .fday {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 4px 2px; border-radius: 14px; min-width: 0;
+  }
+  .fday + .fday::before {
+    content: ""; position: absolute; left: 0; top: 20%; bottom: 20%; width: 1px;
+    background: linear-gradient(180deg, rgba(100, 116, 139, 0), rgba(100, 116, 139, .14) 24%, rgba(100, 116, 139, .14) 76%, rgba(100, 116, 139, 0));
+  }
+  .fday .lab {
+    display: flex; align-items: baseline; gap: 3px;
+    line-height: 1.15; white-space: nowrap;
+  }
+  .fday .dow { font-size: 11px; font-weight: 700; color: var(--ink-2); letter-spacing: -.01em; }
+  .fday .date { font-size: 9.5px; font-weight: 600; color: rgba(61, 76, 105, .5); font-variant-numeric: tabular-nums; }
+  .fday.tomorrow .dow { color: #4f6ef7; }
+  .fday .ic { width: 30px; height: 30px; display: grid; place-items: center; margin: 1px 0; }
+  .fday .ic svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(99, 102, 241, .16)); }
+  .fday .tt {
+    display: flex; align-items: baseline; gap: 3px;
+    font-size: 11.5px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+  }
+  .fday .hi { font-weight: 700; color: var(--ink); }
+  .fday .lo { font-weight: 600; color: rgba(61, 76, 105, .48); }
+
+  /* 🎄 Christmas day */
+  .fday.xmas {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .66), rgba(252, 231, 243, .52));
+    border: 1px solid rgba(255, 255, 255, .88);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .82) inset, 0 6px 14px -10px rgba(236, 72, 153, .55);
+  }
+  .fday.xmas .dow { font-size: 11.5px; }
+  .fday.xmas .date { color: #db2777; font-weight: 700; }
+  .fday.placeholder { opacity: .55; }
+
+  .card.is-loading .hero, .card.is-loading .forecast { animation: pulse 1.4s ease-in-out infinite; }
+  .card.swap .hero, .card.swap .tip, .card.swap .forecast { animation: panel-in .24s cubic-bezier(.22, .61, .36, 1); }
+
+  /* ══════════════════════════════════════════════════════════
+     Narrow columns (small phone / folded screen)
+     ══════════════════════════════════════════════════════════ */
+  @container (max-width: 355px) {
+    .card { padding: 10px 10px 8px; }
+    .seg button { font-size: 10.5px; padding: 4px 8px; }
+    .stamp { font-size: 9.5px; padding: 3px 6px; gap: 3px; }
+    .stamp svg { width: 9px; height: 9px; }
+    .hero { margin-top: 6px; gap: 6px; }
+    .now { gap: 5px; }
+    .wx { width: 52px; height: 52px; }
+    .temp { font-size: 40px; }
+    .deg { font-size: 21px; margin-top: 2px; }
+    .cond { font-size: 10.5px; }
+    .chips { gap: 4px; }
+    .chip { min-width: 0; padding: 4px 6px 5px; border-radius: 11px; }
+    .chip .k { font-size: 8px; letter-spacing: 0; }
+    .chip .v { font-size: 11px; gap: 1px; }
+    .chip .ar { font-size: 6px; }
+    .chip .drop { font-size: 7.5px; }
+    .tip { margin-top: 6px; padding: 4px 8px 4px 7px; font-size: 10.5px; gap: 4px; }
+    .tip .bunny { font-size: 11.5px; }
+    .divider { margin: 6px 3px 4px; }
+    .fday .dow { font-size: 10px; }
+    .fday .date { font-size: 8.5px; }
+    .fday .ic { width: 26px; height: 26px; }
+    .fday .tt { font-size: 10.5px; gap: 2px; }
+  }
+  @container (max-width: 279px) {
+    .fday .date { display: none; }
+    .chip .k { display: none; }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     Wide columns (desktop Notion)
+     ══════════════════════════════════════════════════════════ */
+  @container (min-width: 540px) {
+    .card { padding: 14px 20px 12px; }
+    .seg button { font-size: 12px; padding: 5px 13px; }
+    .stamp { font-size: 10.5px; padding: 4px 10px; }
+    .hero { margin-top: 10px; }
+    .wx { width: 76px; height: 76px; }
+    .temp { font-size: 56px; }
+    .deg { font-size: 26px; }
+    .cond { font-size: 13px; }
+    .chips { gap: 6px; }
+    .chip { min-width: 66px; padding: 6px 13px 7px; border-radius: 15px; }
+    .chip .k { font-size: 10px; }
+    .chip .v { font-size: 13.5px; }
+    .tip { margin-top: 9px; padding: 6px 13px 6px 10px; font-size: 12.5px; }
+    .tip .bunny { font-size: 14px; }
+    .divider { margin: 9px 4px 6px; }
+    .fday { gap: 3px; }
+    .fday .dow { font-size: 12px; }
+    .fday .date { font-size: 10.5px; }
+    .fday .ic { width: 34px; height: 34px; }
+    .fday .tt { font-size: 12.5px; gap: 4px; }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     Height adaptation (embed viewport height = media height)
+     ══════════════════════════════════════════════════════════ */
+  @media (min-height: 400px) {
+    .card { padding: 16px 18px 14px; }
+    .hero { margin-top: 12px; }
+    .wx { width: 80px; height: 80px; }
+    .temp { font-size: 58px; }
+    .deg { font-size: 27px; }
+    .cond { font-size: 13px; }
+    .chip { padding: 6px 12px 7px; }
+    .tip { margin-top: 10px; padding: 7px 13px 7px 10px; font-size: 12.5px; }
+    .divider { margin: 10px 4px 8px; }
+    .fday { gap: 4px; }
+    .fday .ic { width: 38px; height: 38px; }
+    .fday .dow { font-size: 12px; }
+    .fday .date { font-size: 10.5px; }
+    .fday .tt { font-size: 12.5px; }
+  }
+  @media (max-height: 286px) {
+    .card { padding: 8px 12px 7px; }
+    .hero { margin-top: 5px; }
+    .wx { width: 48px; height: 48px; }
+    .temp { font-size: 38px; }
+    .deg { font-size: 19px; }
+    .tip { margin-top: 5px; padding: 4px 9px 4px 8px; font-size: 10.5px; }
+    .divider { margin: 5px 4px 3px; }
+    .fday .ic { width: 24px; height: 24px; }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+  @keyframes panel-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="card" id="card" aria-label="날씨 위젯">
+    <div class="top">
+      <div class="seg" role="tablist" aria-label="지역 선택">
+        <button type="button" role="tab" data-city="gasan" aria-selected="true" class="active">🏠 가산동</button>
+        <button type="button" role="tab" data-city="sangam" aria-selected="false">🎬 상암동</button>
+      </div>
+      <button type="button" class="stamp" id="stamp" title="눌러서 새로고침" aria-label="날씨 새로고침">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="stampText">불러오는 중</span>
+      </button>
+    </div>
+
+    <div class="hero">
+      <div class="now">
+        <div class="wx" id="heroIcon" aria-hidden="true"></div>
+        <div class="tm">
+          <div class="temp-row"><span class="temp" id="temp">--</span><span class="deg">°</span></div>
+          <div class="cond"><span id="condLabel">불러오는 중</span><span class="sep">·</span>체감 <b id="feels">--°</b></div>
+        </div>
+      </div>
+      <div class="chips">
+        <div class="chip"><span class="k">오늘 최고</span><span class="v"><i class="ar up">▲</i><span id="hi">--°</span></span></div>
+        <div class="chip"><span class="k">오늘 최저</span><span class="v"><i class="ar dn">▼</i><span id="lo">--°</span></span></div>
+        <div class="chip"><span class="k">강수확률</span><span class="v"><span class="drop" aria-hidden="true">💧</span><span id="pop">--%</span></span></div>
+      </div>
+    </div>
+
+    <div class="tip"><span class="bunny" aria-hidden="true">🐰</span><span id="tipText">잠시만 기다려 주세요</span></div>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <div class="forecast" id="forecast" role="list" aria-label="앞으로 5일 예보"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Cities ─────────────────────────────────────────────── */
+  var CITIES = {
+    gasan:  { name: '가산동', lat: 37.4749, lon: 126.8934 },
+    sangam: { name: '상암동', lat: 37.5795, lon: 126.8902 }
+  };
+  var ORDER = ['gasan', 'sangam'];
+  var API = 'https://api.open-meteo.com/v1/forecast';
+  var CACHE_KEY = 'tokki-weather-v1';
+  var CITY_KEY = 'tokki-weather-city';
+  var FRESH_MS = 10 * 60 * 1000;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+
+  /* ── State ──────────────────────────────────────────────── */
+  var city = readLS(CITY_KEY);
+  if (!CITIES[city]) city = 'gasan';
+  var cache = readCache();   // { gasan: { at, data }, sangam: { at, data } }
+  var loading = false;
+  var uid = 0;
+
+  function readLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function writeLS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function readCache() {
+    var out = {};
+    try {
+      var raw = JSON.parse(readLS(CACHE_KEY) || '{}');
+      ORDER.forEach(function (k) {
+        var e = raw && raw[k];
+        if (e && typeof e.at === 'number' && e.data && e.data.current && e.data.daily && Array.isArray(e.data.daily.time)) {
+          out[k] = e;
+        }
+      });
+    } catch (e) {}
+    return out;
+  }
+  function writeCache() {
+    try { writeLS(CACHE_KEY, JSON.stringify(cache)); } catch (e) {}
+  }
+
+  /* ── WMO weather codes ──────────────────────────────────── */
+  var WX_LABEL = {
+    0: '맑음', 1: '대체로 맑음', 2: '구름 조금', 3: '흐림',
+    45: '안개', 48: '안개',
+    51: '이슬비', 53: '이슬비', 55: '이슬비', 56: '어는 이슬비', 57: '어는 이슬비',
+    61: '약한 비', 63: '비', 65: '강한 비', 66: '어는 비', 67: '어는 비',
+    71: '약한 눈', 73: '눈', 75: '강한 눈', 77: '싸락눈',
+    80: '소나기', 81: '소나기', 82: '강한 소나기',
+    85: '눈 소나기', 86: '눈 소나기',
+    95: '뇌우', 96: '뇌우 · 우박', 99: '뇌우 · 우박'
+  };
+  var RAIN_CODES = { 51: 1, 53: 1, 55: 1, 56: 1, 57: 1, 61: 1, 63: 1, 65: 1, 66: 1, 67: 1, 80: 1, 81: 1, 82: 1, 95: 1, 96: 1, 99: 1 };
+  var SNOW_CODES = { 71: 1, 73: 1, 75: 1, 77: 1, 85: 1, 86: 1 };
+
+  function conditionLabel(code, isDay) {
+    if (isDay === false && code === 0) return '맑은 밤';
+    if (isDay === false && code === 1) return '대체로 맑은 밤';
+    return WX_LABEL[code] || '흐림';
+  }
+  function iconKind(code) {
+    if (code === 0) return 'clear';
+    if (code === 1) return 'mostly';
+    if (code === 2) return 'partly';
+    if (code === 3) return 'cloud';
+    if (code === 45 || code === 48) return 'fog';
+    if (code >= 51 && code <= 57) return 'drizzle';
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+    if (code >= 95) return 'storm';
+    return 'cloud';
+  }
+
+  /* ── Hand-drawn pastel SVG weather icons (64×64) ────────── */
+  var CLOUD_D = 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z';
+
+  function iconDefs(id) {
+    return '<defs>' +
+      '<radialGradient id="' + id + 's" cx="34%" cy="28%" r="78%">' +
+        '<stop offset="0" stop-color="#FFF7CF"/><stop offset=".5" stop-color="#FFD56E"/><stop offset="1" stop-color="#FFAE4E"/>' +
+      '</radialGradient>' +
+      '<radialGradient id="' + id + 'g" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="0" stop-color="#FFD978" stop-opacity=".55"/><stop offset="1" stop-color="#FFD978" stop-opacity="0"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="' + id + 'c" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CEDBF7"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + id + 'c2" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#F8FAFF"/><stop offset="1" stop-color="#B9C8EA"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + id + 'm" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFD0FB"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + id + 'd" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#93C5FD"/><stop offset="1" stop-color="#60A5FA"/>' +
+      '</linearGradient>' +
+    '</defs>';
+  }
+  function sunShape(cx, cy, r, id, rays) {
+    var s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.9).toFixed(1) + '" fill="url(#' + id + 'g)"/>';
+    if (rays !== false) {
+      var lines = '';
+      var r1 = r + r * 0.42, r2 = r + r * 0.78;
+      for (var i = 0; i < 8; i++) {
+        var a = (Math.PI / 4) * i;
+        lines += '<line x1="' + (cx + Math.cos(a) * r1).toFixed(1) + '" y1="' + (cy + Math.sin(a) * r1).toFixed(1) +
+          '" x2="' + (cx + Math.cos(a) * r2).toFixed(1) + '" y2="' + (cy + Math.sin(a) * r2).toFixed(1) + '"/>';
+      }
+      s += '<g stroke="#FFC24F" stroke-width="' + (r * 0.27).toFixed(1) + '" stroke-linecap="round" opacity=".92">' + lines + '</g>';
+    }
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#' + id + 's)"/>';
+    s += '<ellipse cx="' + (cx - r * 0.3).toFixed(1) + '" cy="' + (cy - r * 0.36).toFixed(1) + '" rx="' + (r * 0.36).toFixed(1) + '" ry="' + (r * 0.22).toFixed(1) +
+      '" fill="#fff" opacity=".55" transform="rotate(-28 ' + (cx - r * 0.3).toFixed(1) + ' ' + (cy - r * 0.36).toFixed(1) + ')"/>';
+    return s;
+  }
+  function moonShape(cx, cy, s, id) {
+    var tx = (cx - 33 * s).toFixed(2), ty = (cy - 30 * s).toFixed(2);
+    return '<path d="M42 12a21 21 0 1 0 12 36 24 24 0 0 1-12-36z" transform="translate(' + tx + ' ' + ty + ') scale(' + s + ')" fill="url(#' + id + 'm)" stroke="#FFFFFF" stroke-width=".8" stroke-opacity=".75" stroke-linejoin="round"/>';
+  }
+  function starsShape(list) {
+    var s = '';
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (p[2] === 'cross') {
+        s += '<path d="M' + p[0] + ' ' + (p[1] - 3) + 'v6M' + (p[0] - 3) + ' ' + p[1] + 'h6" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity=".95"/>';
+      } else {
+        s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="#FFFFFF" opacity=".95"/>';
+      }
+    }
+    return s;
+  }
+  function cloudShape(scale, tx, ty, fill, id) {
+    return '<path d="' + CLOUD_D + '" transform="translate(' + tx + ' ' + ty + ') scale(' + scale + ')" fill="' + fill + '" stroke="#FFFFFF" stroke-width=".45" stroke-opacity=".9" stroke-linejoin="round"/>';
+  }
+  function flake(cx, cy, r) {
+    var dx = (r * 0.866).toFixed(1);
+    return '<line x1="' + (cx - r) + '" y1="' + cy + '" x2="' + (cx + r) + '" y2="' + cy + '"/>' +
+      '<line x1="' + (cx - dx) + '" y1="' + (cy + r / 2).toFixed(1) + '" x2="' + (cx + dx) + '" y2="' + (cy - r / 2).toFixed(1) + '"/>' +
+      '<line x1="' + (cx - dx) + '" y1="' + (cy - r / 2).toFixed(1) + '" x2="' + (cx + dx) + '" y2="' + (cy + r / 2).toFixed(1) + '"/>';
+  }
+
+  function iconSVG(code, isDay) {
+    var k = iconKind(code);
+    var night = (isDay === false) && (k === 'clear' || k === 'mostly' || k === 'partly');
+    var id = 'wx' + (++uid);
+    var body = '';
+
+    if (k === 'clear') {
+      body = night
+        ? moonShape(32, 32, 1.28, id) + starsShape([[49, 15, 1.6], [55, 25, 1.1], [44, 9, 'cross']])
+        : sunShape(32, 32, 11.5, id, true);
+    } else if (k === 'mostly') {
+      if (night) {
+        body = moonShape(28, 26, 0.9, id) + starsShape([[46, 12, 1.4], [53, 20, 1]]) +
+          cloudShape(1.75, 22, 27, 'url(#' + id + 'c)', id);
+      } else {
+        body = sunShape(30, 28, 11.5, id, true) + cloudShape(1.75, 22, 27, 'url(#' + id + 'c)', id);
+      }
+    } else if (k === 'partly') {
+      if (night) {
+        body = moonShape(43, 22, 0.62, id) + starsShape([[53, 9, 1.3], [58, 18, 0.9]]) +
+          cloudShape(2.15, 5.5, 10.5, 'url(#' + id + 'c)', id);
+      } else {
+        body = sunShape(43, 22, 8.5, id, true) + cloudShape(2.15, 5.5, 10.5, 'url(#' + id + 'c)', id);
+      }
+    } else if (k === 'cloud') {
+      body = cloudShape(2.6, 0.8, 0.8, 'url(#' + id + 'c2)', id) +
+        '<ellipse cx="25" cy="24" rx="9" ry="4" fill="#fff" opacity=".5" transform="rotate(-16 25 24)"/>';
+    } else if (k === 'fog') {
+      body = cloudShape(2.1, 6.2, -2.5, 'url(#' + id + 'c)', id) +
+        '<g stroke="#94A9CE" stroke-linecap="round" stroke-width="3" opacity=".9">' +
+          '<line x1="14" y1="46" x2="50" y2="46"/><line x1="20" y1="54" x2="44" y2="54"/>' +
+        '</g>';
+    } else if (k === 'drizzle') {
+      body = cloudShape(2.35, 3.8, -4.8, 'url(#' + id + 'c)', id) +
+        '<g fill="url(#' + id + 'd)"><circle cx="24" cy="49" r="2.3"/><circle cx="32" cy="54.5" r="2.3"/><circle cx="40" cy="49" r="2.3"/></g>';
+    } else if (k === 'rain') {
+      body = cloudShape(2.35, 3.8, -4.8, 'url(#' + id + 'c)', id) +
+        '<g stroke="url(#' + id + 'd)" stroke-width="3.4" stroke-linecap="round">' +
+          '<line x1="23" y1="46" x2="20.4" y2="55"/><line x1="32" y1="46" x2="29.4" y2="55"/><line x1="41" y1="46" x2="38.4" y2="55"/>' +
+        '</g>';
+    } else if (k === 'snow') {
+      body = cloudShape(2.35, 3.8, -4.8, 'url(#' + id + 'c)', id) +
+        '<g stroke="#85BEF9" stroke-width="1.7" stroke-linecap="round">' + flake(23, 51, 3.4) + flake(32, 55.5, 3.4) + flake(41, 51, 3.4) + '</g>';
+    } else if (k === 'storm') {
+      body = cloudShape(2.35, 3.8, -5.5, 'url(#' + id + 'c2)', id) +
+        '<path d="M34.5 42l-7 11h6l-2.5 9 9.5-13h-6l3-7z" fill="#FBBF24" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>';
+    }
+    return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + iconDefs(id) + body + '</svg>';
+  }
+
+  /* ── Formatting helpers ─────────────────────────────────── */
+  function fmtNum(n) { return n < 0 ? '−' + Math.abs(n) : String(n); }
+  function fmtTemp(n) { return fmtNum(n) + '°'; }
+  function kstHM(ts) {
+    var d = new Date(ts + 9 * 3600 * 1000);
+    return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
+  }
+  function parseYMD(s) {
+    var p = String(s).split('-').map(Number);
+    var dt = new Date(p[0], p[1] - 1, p[2]);
+    return { y: p[0], m: p[1], d: p[2], dow: dt.getDay() };
+  }
+
+  /* ── Practical Tokki tip ────────────────────────────────── */
+  function makeTip(data) {
+    var cur = data.current, d = data.daily;
+    var code = Number(cur.weather_code);
+    var dayCode = Number(d.weather_code && d.weather_code[0]);
+    var pop = Number((d.precipitation_probability_max && d.precipitation_probability_max[0]) || 0);
+    var feels = Number(cur.apparent_temperature);
+    var wind = Number(cur.wind_speed_10m || 0);
+    var tmax = Number((d.temperature_2m_max && d.temperature_2m_max[0]) !== undefined ? d.temperature_2m_max[0] : feels);
+    if (SNOW_CODES[code] || SNOW_CODES[dayCode] || (pop >= 50 && tmax <= 1)) return '눈 소식 · 미끄럼 조심, 따뜻하게 입으세요';
+    if (RAIN_CODES[code] || RAIN_CODES[dayCode] || pop >= 50) return '비 소식이 있어요 · 우산 챙기세요';
+    if (feels <= -10) return '체감 −10℃ 이하 · 목도리·장갑 필수!';
+    if (feels <= 0) return '영하권 추위 · 두꺼운 겉옷 챙기세요';
+    if (wind >= 30) return '바람이 강해요 · 한 겹 더 입으세요';
+    if (feels <= 8) return '쌀쌀해요 · 코트나 패딩 챙기세요';
+    if (feels <= 15) return '선선해요 · 가벼운 겉옷 챙기세요';
+    if (feels >= 28) return '더워요 · 시원한 물과 양산 챙기세요';
+    return '활동하기 좋은 날씨예요 · 좋은 하루!';
+  }
+
+  /* ── Forecast strip · next 5 days (tomorrow → +4) ───────── */
+  function forecastHTML(d) {
+    var times = d.time || [];
+    var out = [];
+    var n = Math.min(times.length, 6);
+    for (var i = 1; i < n && out.length < 5; i++) {
+      var ymd = parseYMD(times[i]);
+      var c = Number(d.weather_code[i]);
+      var tmax = Math.round(d.temperature_2m_max[i]);
+      var tmin = Math.round(d.temperature_2m_min[i]);
+      var isXmas = ymd.m === 12 && ymd.d === 25;
+      var label = isXmas ? '🎄' : (out.length === 0 ? '내일' : DOW[ymd.dow]);
+      var cls = 'fday' + (isXmas ? ' xmas' : '') + (out.length === 0 ? ' tomorrow' : '');
+      var aria = (isXmas ? '크리스마스, ' : '') + ymd.m + '월 ' + ymd.d + '일 ' + DOW[ymd.dow] + '요일, ' +
+        conditionLabel(c) + ', 최고 ' + tmax + '도 최저 ' + tmin + '도';
+      out.push(
+        '<div class="' + cls + '" role="listitem" aria-label="' + aria + '">' +
+          '<span class="lab"><span class="dow">' + label + '</span><span class="date">' + ymd.m + '/' + ymd.d + '</span></span>' +
+          '<span class="ic" aria-hidden="true">' + iconSVG(c, true) + '</span>' +
+          '<span class="tt"><span class="hi">' + fmtTemp(tmax) + '</span><span class="lo">' + fmtTemp(tmin) + '</span></span>' +
+        '</div>'
+      );
+    }
+    return out.join('');
+  }
+  function placeholderHTML() {
+    var s = '';
+    for (var i = 0; i < 5; i++) {
+      s += '<div class="fday placeholder" role="listitem">' +
+        '<span class="lab"><span class="dow">—</span></span>' +
+        '<span class="ic" aria-hidden="true">' + iconSVG(3, true) + '</span>' +
+        '<span class="tt"><span class="hi">--</span><span class="lo">--</span></span>' +
+      '</div>';
+    }
+    return s;
+  }
+
+  /* ── Render ─────────────────────────────────────────────── */
+  function render(failed) {
+    document.querySelectorAll('.seg button').forEach(function (b) {
+      var on = b.getAttribute('data-city') === city;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+
+    var entry = cache[city];
+    if (!entry) {
+      $('stampText').textContent = failed ? '오프라인' : '불러오는 중';
+      $('heroIcon').innerHTML = iconSVG(3, true);
+      $('temp').textContent = '--';
+      $('condLabel').textContent = failed ? '날씨를 불러오지 못했어요' : '불러오는 중';
+      $('feels').textContent = '--°';
+      $('hi').textContent = '--°';
+      $('lo').textContent = '--°';
+      $('pop').textContent = '--%';
+      $('tipText').textContent = failed ? '연결을 확인하고 ↻ 를 눌러 주세요' : '오늘 날씨를 불러오고 있어요';
+      $('forecast').innerHTML = placeholderHTML();
+      return;
+    }
+
+    var data = entry.data, at = entry.at;
+    var cur = data.current, d = data.daily;
+    var code = Number(cur.weather_code);
+    var isDay = Number(cur.is_day) !== 0;
+    var hi = Math.round(d.temperature_2m_max[0]);
+    var lo = Math.round(d.temperature_2m_min[0]);
+    var popRaw = d.precipitation_probability_max ? d.precipitation_probability_max[0] : null;
+    var pop = (popRaw === null || popRaw === undefined || !isFinite(Number(popRaw))) ? 0 : Math.round(Number(popRaw));
+
+    $('stampText').textContent = kstHM(at) + (failed ? ' · 이전' : '');
+    $('heroIcon').innerHTML = iconSVG(code, isDay);
+    $('temp').textContent = fmtNum(Math.round(Number(cur.temperature_2m)));
+    $('condLabel').textContent = conditionLabel(code, isDay);
+    $('feels').textContent = fmtTemp(Math.round(Number(cur.apparent_temperature)));
+    $('hi').textContent = fmtTemp(hi);
+    $('lo').textContent = fmtTemp(lo);
+    $('pop').textContent = pop + '%';
+    $('tipText').textContent = makeTip(data);
+    $('forecast').innerHTML = forecastHTML(d);
+  }
+
+  function setLoading(on) {
+    loading = on;
+    $('card').classList.toggle('is-loading', on);
+    $('stamp').classList.toggle('loading', on);
+  }
+
+  /* ── Data fetching ──────────────────────────────────────── */
+  function apiURL(c) {
+    var p = new URLSearchParams({
+      latitude: String(c.lat),
+      longitude: String(c.lon),
+      current: 'temperature_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,precipitation',
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+      timezone: 'Asia/Seoul',
+      forecast_days: '7'
+    });
+    return API + '?' + p.toString();
+  }
+
+  function fetchCity(key) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 9000);
+    return fetch(apiURL(CITIES[key]), { signal: ctrl.signal, cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || !data.current || !data.daily || !Array.isArray(data.daily.time) || !data.daily.time.length) {
+          throw new Error('bad payload');
+        }
+        return data;
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  function refresh() {
+    if (loading) return;
+    setLoading(true);
+    var jobs = ORDER.map(function (k) {
+      return fetchCity(k).then(function (data) { return { key: k, data: data }; }, function () { return null; });
+    });
+    Promise.all(jobs).then(function (results) {
+      var ok = 0;
+      results.forEach(function (r) {
+        if (r) { cache[r.key] = { at: Date.now(), data: r.data }; ok++; }
+      });
+      if (ok) writeCache();
+      setLoading(false);
+      render(ok === 0);
+    });
+  }
+
+  function newestAt() {
+    return Math.max(0, ORDER.map(function (k) { return cache[k] ? cache[k].at : 0; }).reduce(function (a, b) { return Math.max(a, b); }, 0));
+  }
+  function isStale() { return Date.now() - newestAt() > FRESH_MS; }
+
+  /* ── Interactions ───────────────────────────────────────── */
+  function selectCity(next) {
+    if (!CITIES[next] || next === city) return;
+    city = next;
+    writeLS(CITY_KEY, city);
+    render(false);
+    var card = $('card');
+    card.classList.remove('swap');
+    void card.offsetWidth;
+    card.classList.add('swap');
+    if (!cache[city] || Date.now() - cache[city].at > FRESH_MS) refresh();
+  }
+
+  function init() {
+    document.querySelectorAll('.seg button').forEach(function (b) {
+      b.addEventListener('click', function () { selectCity(b.getAttribute('data-city')); });
+    });
+    $('stamp').addEventListener('click', function () { refresh(); });
+
+    render(false);
+    if (isStale()) refresh();
+
+    setInterval(function () {
+      if (document.visibilityState === 'visible' && isStale()) refresh();
+    }, 60 * 1000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && isStale()) refresh();
+    });
+    window.addEventListener('online', function () { refresh(); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
