@@ -31,10 +31,14 @@
   }
 
   /* ── 숨겨진 YouTube 플레이어 2대 (NewJeans / J-POP) — 화면 밖에서 소리만 재생 ── */
-  #yt-pool > div {
-    position: fixed; left: -10000px; top: -10000px;
-    width: 320px; height: 200px;
-    opacity: 0; pointer-events: none;
+  #yt-pool {
+    position: fixed; left: 0; top: 0;
+    width: 1px; height: 1px; overflow: hidden;
+    opacity: 0; pointer-events: none; z-index: -1;
+  }
+  #yt-pool iframe, #yt-pool > div {
+    position: absolute; left: 0; top: 0;
+    width: 320px; height: 200px; border: 0;
   }
 
   /* ── Glass banner card ── */
