@@ -7,8 +7,8 @@
 <title>🐰 NewJeans · Daily Log — Apple Style</title>
 <!--
   Daily AI work log widget for Notion (GYUJIN's STUDIO · 2027)
-  Background photo: "NewJeans OLensglobal.jpg" — OLensglobal, Wikimedia Commons, CC BY 3.0
-  https://commons.wikimedia.org/wiki/File:NewJeans_OLensglobal.jpg
+  Background photo: "NewJeans 230905.jpg" — TV10, Wikimedia Commons, CC BY 3.0
+  https://commons.wikimedia.org/wiki/File:NewJeans_230905.jpg
 -->
 <style>
   :root {
@@ -33,7 +33,7 @@
   .viewport {
     width: 100%;
     display: flex; justify-content: center;
-    padding: 6px 4px;
+    padding: 5px 4px;
   }
 
   /* ── Card: glass panel floating over the NewJeans group photo ── */
@@ -41,7 +41,6 @@
     position: relative;
     width: 100%; max-width: 820px;
     container-type: inline-size;
-    display: flex; flex-direction: column;
     border-radius: var(--radius);
     overflow: hidden;
     isolation: isolate;
@@ -52,6 +51,15 @@
       0 -1px 0 rgba(255, 255, 255, .35) inset,
       0 18px 40px -18px rgba(99, 102, 241, .40),
       0 8px 22px -12px rgba(236, 72, 153, .24);
+  }
+  /* Grows to fill the Notion embed box (up to 58% of the card width) so there is no dead gap */
+  .inner {
+    position: relative;
+    display: flex; flex-direction: column;
+    height: 100%;
+    min-height: 185px;
+    min-height: min(calc(100vh - 16px), 58cqw);
+    min-height: min(calc(100dvh - 16px), 58cqw);
   }
 
   /* Photo layer — all five faces sit in the clear band above the glass sheet */
@@ -71,7 +79,7 @@
   }
 
   /* Clear band that keeps the faces unobstructed above the glass sheet */
-  .band { flex: 1 1 auto; min-height: 150px; min-height: 33cqw; }
+  .band { flex: 1 1 auto; min-height: 150px; min-height: 20.5cqw; }
 
   /* ── Frosted glass sheet (Apple-style) ── */
   .sheet {
@@ -152,7 +160,6 @@
 
   /* ── Narrow columns (phone / folded screen) ── */
   @container (max-width: 420px) {
-    .band { min-height: 29cqw; }
     .sheet { margin: 0 6px 6px; padding: 8px 10px 9px; border-radius: 16px; }
     .seg button { font-size: 11px; padding: 4px 6px; }
     .panel { padding: 7px 3px 0; min-height: 58px; }
@@ -161,22 +168,14 @@
     .t { font-size: 10.5px; }
   }
 
-  /* ── Wide columns (desktop Notion) ── */
+  /* ── Wide columns (desktop Notion) — stays compact so the whole card fits a 320px embed ── */
   @container (min-width: 540px) {
-    .sheet { margin: 0 10px 10px; padding: 12px 16px 14px; border-radius: 20px; }
-    .seg button { font-size: 12px; padding: 6px 10px; }
-    .panel { padding: 10px 4px 2px; min-height: 80px; }
-    ul.log li { font-size: 13.5px; }
+    .sheet { margin: 0 10px 8px; padding: 9px 16px 11px; border-radius: 20px; }
+    .seg button { font-size: 12px; padding: 5px 10px; }
+    .panel { padding: 8px 4px 0; min-height: 68px; }
+    ul.log li { font-size: 13px; }
     .t { font-size: 11.5px; }
-  }
-  @container (min-width: 700px) {
-    .sheet { padding: 14px 20px 16px; }
-    .seg button { font-size: 13px; padding: 7px 12px; }
-    .panel { padding: 12px 4px 2px; min-height: 86px; }
-    ul.log { gap: 7px; }
-    ul.log li { font-size: 15px; }
-    .t { font-size: 12.5px; }
-    .empty { font-size: 13.5px; }
+    .empty { font-size: 12.5px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -188,9 +187,10 @@
 <body>
 <div class="viewport">
   <section class="logcard" aria-label="일일 작업 기록">
+   <div class="inner">
     <div class="photo" aria-hidden="true">
       <img id="photo" alt="" decoding="async" referrerpolicy="no-referrer"
-           src="https://upload.wikimedia.org/wikipedia/commons/b/be/NewJeans_OLensglobal.jpg"
+           src="https://upload.wikimedia.org/wikipedia/commons/b/b6/NewJeans_230905.jpg"
            onerror="this.onerror=null;this.src='newjeans-log.jpg';">
       <span class="veil"></span>
     </div>
@@ -232,6 +232,7 @@
         <p class="empty">아직 기록이 없어요</p>
       </div>
     </div>
+   </div>
   </section>
 </div>
 
