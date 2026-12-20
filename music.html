@@ -27,6 +27,13 @@
     padding: clamp(4px, 2.4vh, 14px) clamp(6px, 2vw, 14px);
   }
 
+  /* ── 숨겨진 YouTube 플레이어 2대 (NewJeans / J-POP) — 화면 밖에서 소리만 재생 ── */
+  #yt-pool > div {
+    position: fixed; left: -10000px; top: -10000px;
+    width: 320px; height: 200px;
+    opacity: 0; pointer-events: none;
+  }
+
   /* ── Glass banner card ── */
   .banner {
     position: relative;
@@ -110,7 +117,7 @@
     line-height: 1.2; min-height: 12px;
   }
   .eyebrow .sep { opacity: .45; letter-spacing: 0; }
-  .eyebrow #counter { letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+  .eyebrow #counter { letter-spacing: .04em; font-variant-numeric: tabular-nums; }
   .title {
     font-size: clamp(16px, 1.4vw + 10px, 20px);
     font-weight: 700; color: var(--ink);
@@ -274,7 +281,7 @@
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span id="modeLabel">NEWJEANS</span>
         <span class="sep">·</span>
-        <span id="counter">1 / 39</span>
+        <span id="counter">셔플 · 39곡</span>
       </div>
       <div class="title" id="title">Supernatural</div>
       <div class="sub" id="status">불러오는 중…</div>
@@ -305,8 +312,11 @@
   </section>
 </div>
 
-<!-- 숨겨진 YouTube 플레이어 (소리만 재생, 화면에는 안 보임) -->
-<div id="yt-host" aria-hidden="true"></div>
+<!-- 숨겨진 YouTube 플레이어 2대 (NewJeans / J-POP) — 화면에는 안 보이고 소리만 재생 -->
+<div id="yt-pool" aria-hidden="true">
+  <div id="yt-nj"></div>
+  <div id="yt-jp"></div>
+</div>
 
 <script>
 (function () {
@@ -316,6 +326,7 @@
     nj: { id: 'PL_bz3Z6iH2Pberokd1nFi9NUr22ElTSx9', label: 'NEWJEANS', count: 39,  first: 'Supernatural' },
     jp: { id: 'PLaodxkj-4NkSJ3vCfuFytfP29lgH3Eb1S', label: 'J-POP',    count: 356, first: 'YOASOBI「アイドル」' }
   };
+  var MODES = ['nj', 'jp'];
   var LOOKUP = {"nj":{"8yXGI3kcLsw":"Supernatural","B1Vv1zQyR04":"Right Now","uwlpTFqRChQ":"Supernatural (Instrumental)","ck6MiZYXF6Q":"Right Now (Instrumental)","vrM2mrI83uk":"How Sweet","GV_HP7yoIyc":"Bubble Gum","Pn6NvSeI8Og":"How Sweet (Instrumental)","Elq9yHuz4ZU":"Bubble Gum (Instrumental)","Dk9L4P1qP2g":"Ditto – 250 Remix","MEAfAviN1Ms":"OMG – FRNK Remix","gIwcxYidIA8":"Attention – 250 Remix","zfCXPtfCNkU":"Hype Boy – 250 Remix","Tca6jgfhn4A":"Cookie – FRNK Remix","4UaUJ_cRTUA":"Hurt – 250 Remix","k2FGXJo5Ifs":"Ditto – 250 Remix (Instrumental)","o1ptROZF4hY":"OMG – FRNK Remix (Instrumental)","CZdMC3KDnco":"Attention – 250 Remix (Instrumental)","t9ERIqgb7TY":"Hype Boy – 250 Remix (Instrumental)","74j5EMPzZdA":"Cookie – FRNK Remix (Instrumental)","-1H9bv3EG8g":"Hurt – 250 Remix (Instrumental)","BEi3tU61ixc":"Beautiful Restriction","vyqcKf0ilNY":"New Jeans","0c7zGU2C2mM":"Super Shy","XCkpalH6Ppk":"ETA","-jEmhjZr8RE":"Cool With You","SXM1q0CTfew":"Get Up","nFigEiB9P5c":"ASAP","qNmi3ir7ptE":"Zero (J.I.D Remix)","pMVpKyipkWU":"Zero","2Kff0U8w-aU":"OMG","V6TEcoNUmc8":"Ditto","-g9I2neQR7w":"Ditto","kdOS94IjzzE":"Attention","ghrlZIMDzbM":"Hype Boy","0M4QMVQJRsw":"Cookie","8QWtOgBJZNc":"Hurt"},"jp":{"ZRtdQ81jPUQ":"YOASOBI「アイドル」 Official Music Video","mLW35YMzELE":"Creepy Nuts「Bling-Bang-Bang-Born」×TV Anime「マッシュル-MASHLE-」　Collaboration Music Video","YkVjY1F-Eoc":"SPYAIR『オレンジ』Music Video（『劇場版ハイキュー!! ゴミ捨て場の決戦』主題歌）","1a3b7ZpUcn4":"MY FIRST STORY × HYDE – “MUGEN” (from Anime “Demon Slayer: Kimetsu no Yaiba”) Official Music Video","tRwHpyOq4P4":"Creepy Nuts - オトノケ(Otonoke) 【Official MV】 [Dandadan OP]","tLQLa6lM3Us":"Aimer「Zankyosanka」MUSIC VIDEO（Demon Slayer:Kimetsu no Yaiba Entertainment District Arc Theme Song）","4DxL6IKmXx4":"LiSA 『炎』 -MUSiC CLiP-","M2cckDmNLMI":"米津玄師 Kenshi Yonezu - KICKBACK","fhzKLBZJC3w":"King Gnu - SPECIALZ","ZFoJYI7Q4iA":"KANA-BOON 『シルエット』Music Video","KpsJWFuVTdI":"いきものがかり 『ブルーバード』Music Video","ipBCtl0j4O8":"nobodyknows+ \"Hero's Come Back!!\"","zejYD43HyQo":"FLOW「GO!!!」MUSIC VIDEO (TVアニメ『NARUTO -ナルト-』OPテーマ)","8tQiWHXSGN0":"ファタール / GEMN - Fatal / GEMN","B7BxrAAXl94":"【Lyric Video】結束バンド「ギターと孤独と蒼い惑星」／ TVアニメ「ぼっち・ざ・ろっく！」第5話劇中曲","3eytpBOkOFA":"YOASOBI「祝福」Official Music Video (『機動戦士ガンダム 水星の魔女』オープニングテーマ)","Jb6Zlg30rgk":"MAN WITH A MISSION×milet「인연의 기적」Music Video","zuoVd2QNxJo":"青のすみか / キタニタツヤ - Where Our Blue Is / Tatsuya Kitani","NFMmSOWPj_k":"【239】[feat. 花譜, ツミキ] トウキョウ・シャンディ・ランデヴ / MAISONdes","R3V4sAXUJ-g":"ꉈꀧ꒒꒒ꁄꍈꍈꀧ꒦ꉈ ꉣꅔꎡꅔꁕꁄ - U","v-WcMQbXbKY":"緑黄色社会『花になって』Official Video / Ryokuoushoku Shakai – Be a flower","yGcm81aaTHg":"LiSA 『明け星』 -MUSiC CLiP-（テレビアニメ「鬼滅の刃」無限列車編 オープニングテーマ）","kGY6N9DL4Jw":"羊文学 - more than words (Official Music Video) [TVアニメ『呪術廻戦』「渋谷事変」エンディングテーマ]","4jWzGkRsHw8":"崎山蒼志 Soushi Sakiyama / 燈 Akari [Official Music Video]","e6uOkHm8vcQ":"センチミリメンタル 『キヅアト』 Music Video","vZUyKVE9dus":"milet×MAN WITH A MISSION「コイコガレ」MUSIC VIDEO(テレビアニメ「鬼滅の刃」刀鍛冶の里編 エンディングテーマ)","dYzgZVhiqmU":"ꉈꀧ꒒꒒ꁄꍈꍈꀧ꒦ꉈ ꉣꅔꎡꅔꁕꁄ × 椎名林檎 - Ｗ●ＲＫ","E9Dru15yq9w":"yama『色彩』MV（TVアニメ「SPYxFAMILY」第2クールエンディング主題歌）","tLsJQ5srVQA":"ALI - LOST IN PARADISE feat. AKLO（Re-edit ver.）","QORbTrXHpsA":"Aimer「朝が来る」MUSIC VIDEO（テレビアニメ「鬼滅の刃」遊郭編エンディングテーマ）","W3YfiVGSbus":"西川貴教 with t.komuro - FREEDOM × 『機動戦士ガンダムSEED FREEDOM』 Collaboration Music Video","Odv-zbpy-Y8":"yama『Oz.』MV","IEEJA1ZeQaI":"恋愛脳 / ナナヲアカリ","Yo83M-KOc7k":"女王蜂『メフィスト(Mephisto)』Official MV","ba8XoFqIJVY":"PEOPLE 1 “DOGLAND” （Official Video）","Y4nEEZwckuU":"YOASOBI「群青」Official Music Video","2Od7QCsyqkE":"【MV】鈴木雅之『DADDY ! DADDY ! DO ! feat. 鈴木愛理』TVアニメ「かぐや様は告らせたい？～天才たちの恋愛頭脳戦～」OP主題歌","LFoyXEFaz2Q":"natori - Absolute Zero","fE9trKOuT3Q":"LONGMAN “spiral”(“Mushoku Tensei Ⅱ Jobless Reincarnation”Opening theme)","fwzRR6Bsro4":"【373】[feat. 美波, SAKURAmoti] アイウエ / MAISONdes","cRFSbeHXFwk":"錠剤 / TOOBOE","fqYFkPeYqoI":"SawanoHiroyuki[nZk]:Laco「Hands Up to the Sky」Music Video ８６―エイティシックス― ver.","x1FV6IrjZCY":"LiSA『紅蓮華』-MUSiC CLiP-（テレビアニメ「鬼滅の刃」竈門炭治郎 立志編 オープニングテーマ）","sRS8Otwbo7g":"あかせあかり / 恋ノ行方  (My Dress-Up Darling / Official Music Video)","Ff7k1zxBe1I":"LiSA 『往け』 -MUSiC CLiP- （『劇場版 ソードアート・オンライン -プログレッシブ- 星なき夜のアリア』主題歌）","U_Ry2dM0B34":"宇多田ヒカル『PINK BLOOD』","e9RVh2bXA8M":"聖者の行進 / キタニタツヤ – When The Weak Go Marching In / Tatsuya Kitani","vptdHEUZN10":"【MV】鈴木雅之 feat. すぅ『GIRI GIRI』TVアニメ「かぐや様は告らせたい-ウルトラロマンティック-」OP主題歌","ngrBbLTvjN4":"Aimer「星の消えた夜に -rit. ver.-」MUSIC VIDEO(new album『星の消えた夜に』now on sale）","AROi9sNCVKs":"【333】[feat. asmi, すりぃ] アイワナムチュー / MAISONdes","5whFTc6SaI8":"LiSA 『白銀』 -MUSiC CLiP-（テレビアニメ「鬼滅の刃」無限列車編 エンディングテーマ）","M8LwhRkNaSQ":"ReoNa 『ないない』-Music Video-","dfOsUNxc2Xg":"SawanoHiroyuki[nZk]:Honoka Takahashi『LilaS』×TVアニメ「８６―エイティシックス―」Collaboration Movie","PyFQzoJJz_8":"DISH// - No.1 [Official Video] (TVアニメ「僕のヒーローアカデミア」第5期OPテーマ/MY HERO ACADEMIA OPENING THEME)","e_pdE__o5D8":"【Official】Uru 「アンビバレント」 TVアニメ『薬屋のひとりごと』第2クールOPテーマ","q-jJnCtuWiQ":"sumika / Shake & Shake【Music Video】※アニメ「美少年探偵団」オープニングテーマ","a_iU8YeH944":"SawanoHiroyuki[nZk]:Laco「FAKEit」Music Video Fate/strange Fake -Whispers of Dawn- ver.","pb_fwnVamdI":"スカー / キタニタツヤ - Scar / Tatsuya Kitani","boq4EJv5YvM":"『01(ZERO ICHI)』Official MV","7CQPvJqea-M":"ビビっとラブ／CHiCO with HoneyWorks meets まふまふ","x60xR0TEQ88":"【Official】Uru 『紙一重』 TVアニメ「地獄楽」エンディングテーマ","X75Qy-GiW4Y":"Aimer 「Deep down」MUSIC VIDEO（TVアニメ「チェンソーマン」エンディング・テーマ）","cL_M2MSzYQM":"Dokimeki Diary - asmi feat. Chinozo (Official Music Video)","wlTMXFbPfKw":"奇縁ロマンス / ナナヲアカリ","jn-EWfrV-PM":"崎山蒼志 「嘘じゃない」 /  Soushi Sakiyama - \"Believe\"","FKq_vltq-Vs":"TK from 凛として時雨 『first death』Music Video (TVアニメ「チェンソーマン」第8話エンディング・テーマ）","nkPdMQCizIQ":"女王蜂『バイオレンス(VIOLENCE)』Official MV","Jsc6bPHe4tM":"SawanoHiroyuki[nZk]:TOMORROW X TOGETHER 『LEveL』 Music Video","l1HeItO98FI":"DISH// - プランA [Official Video]｜TVアニメ「逃げ上手の若君」 オープニングテーマ","tsh7waq3Fyo":"yama『slash』Music Video（TVアニメ『機動戦士ガンダム 水星の魔女』Season2 OP）","BgaIoM0T3cQ":"玉置成実「Believe」Music Video","1zEcaGwbHZs":"Sasanomaly（ササノマリイ） 『空と虚』MV　アニメ「ヴァニタスの手記」オープニングテーマ","6SdxOgaEzDU":"MAN WITH A MISSION「Merry-Go-Round」","m7acgTuyQJE":"SennaRin「最果て」Music Video（TVアニメ『BLEACH 千年血戦篇』 エンディングテーマ）","QymnTfHHC7c":"ヒミツ恋ゴコロ／CHiCO with HoneyWorks","37o2bFuHIUk":"ALI - NEVER SAY GOODBYE feat. Mummy-D","gOagc0RUFlg":"【210】[feat. yama, ニト。] アイタリナイ / MAISONdes","M0cHair48Jg":"秋山黄色『SKETCH』","W4TOXpA7ktI":"羊文学- マヨイガ (Official Music Video)","gB3gUq5A1W0":"amazarashi『境界線』Music Video","7-h8UA7fFmg":"緑黄色社会『Party!!』Official Video / Ryokuoushoku Shakai – Party!!","8CfHTQGoPv4":"EGOIST『BANG!!!』Music Video（TVアニメ「ビルディバイド -#000000-」オープニングテーマ）","PLCO7eIJHh8":"Aimer 「あてもなく」 MUSIC VIDEO（アニメ「王様ランキング 勇気の宝箱」エンディング・テーマ）","zJRZ9ybACB4":"KANA-BOON 『Song of the Dead』Music Video【Anime『Zom 100: Bucket List of the Dead』OP Theme】","L5rL0pBzmAE":"KANA-BOON 『ぐらでーしょん feat. 北澤ゆうほ』Music Video【アニメ『山田くんとLv999の恋をする』OPテーマ】","WrXGHXh0XGU":"KID PHENOMENON | “存在証明” Music Video","nma9cvzdTOI":"the peggies「足跡」Music Video / Ashiato -Footprints - Music Video （TVアニメ『僕のヒーローアカデミア』第5期エンディングテーマ）","O3ZYjfMqAsc":"次回予告 / キタニタツヤ - Preview of Me / Tatsuya Kitani","fR7e0N1UkRI":"LiSA『Shouted Serenade』MUSiC CLiP","rOheZgDIPUs":"SUPER BEAVER「ひたむき」MV (TVアニメ『僕のヒーローアカデミア』第6期オープニングテーマ)","FpwYVKN4w2U":"Reol - '切っ先 / Edge' Music Video","O2nEirNPXPM":"SUPER BEAVER「グラデーション」MV  (映画『東京リベンジャーズ2 血のハロウィン編 -運命-』主題歌)","ikzBo9_Qdnk":"KAMAKURA STYLE / BotchiBoromaru - Music Video｜Anime「The Elusive Samurai」ED Theme","7jqVuqVQvvA":"ReoNa 『Alive』-Music Video-（TVアニメ『アークナイツ【黎明前奏/PRELUDE TO DAWN】』OPテーマ）","kQDT-FbPJUI":"タナトフォビア / キタニタツヤ – Thanatophobia / Tatsuya Kitani","0tKbJbLA1HM":"雷火 / ナナヲアカリ","K8i5pevvJjM":"wacci『愛は薬』Music Video (TVアニメ『薬屋のひとりごと』第2クールエンディングテーマ)","Cnx03FzveUg":"PEOPLE 1 “GOLD” （Official Video）","kbsRaNXfsew":"【公式】「めざせポケモンマスター -with my friends-」テレビアニメ「ポケットモンスター めざせポケモンマスター」新オープニングテーマ","Iepb3R9kW3s":"【公式】サトシ＆ゴウ「１・２・３」テレビアニメ「ポケットモンスター」オープニングテーマ"}}, ORDER = {"nj":["8yXGI3kcLsw","B1Vv1zQyR04","uwlpTFqRChQ","ck6MiZYXF6Q","vrM2mrI83uk","GV_HP7yoIyc","Pn6NvSeI8Og","Elq9yHuz4ZU","Dk9L4P1qP2g","MEAfAviN1Ms","gIwcxYidIA8","zfCXPtfCNkU","Tca6jgfhn4A","4UaUJ_cRTUA","k2FGXJo5Ifs","o1ptROZF4hY","CZdMC3KDnco","t9ERIqgb7TY","74j5EMPzZdA","-1H9bv3EG8g","BEi3tU61ixc","vyqcKf0ilNY","0c7zGU2C2mM","XCkpalH6Ppk","-jEmhjZr8RE","SXM1q0CTfew","nFigEiB9P5c","qNmi3ir7ptE","pMVpKyipkWU","2Kff0U8w-aU","V6TEcoNUmc8","-g9I2neQR7w","kdOS94IjzzE","ghrlZIMDzbM","0M4QMVQJRsw","8QWtOgBJZNc"],"jp":["ZRtdQ81jPUQ","mLW35YMzELE","YkVjY1F-Eoc","1a3b7ZpUcn4","tRwHpyOq4P4","tLQLa6lM3Us","4DxL6IKmXx4","M2cckDmNLMI","fhzKLBZJC3w","ZFoJYI7Q4iA","KpsJWFuVTdI","ipBCtl0j4O8","zejYD43HyQo","8tQiWHXSGN0","B7BxrAAXl94","3eytpBOkOFA","Jb6Zlg30rgk","zuoVd2QNxJo","NFMmSOWPj_k","R3V4sAXUJ-g","v-WcMQbXbKY","yGcm81aaTHg","kGY6N9DL4Jw","4jWzGkRsHw8","e6uOkHm8vcQ","vZUyKVE9dus","dYzgZVhiqmU","E9Dru15yq9w","tLsJQ5srVQA","QORbTrXHpsA","W3YfiVGSbus","Odv-zbpy-Y8","IEEJA1ZeQaI","Yo83M-KOc7k","ba8XoFqIJVY","Y4nEEZwckuU","2Od7QCsyqkE","LFoyXEFaz2Q","fE9trKOuT3Q","fwzRR6Bsro4","cRFSbeHXFwk","fqYFkPeYqoI","x1FV6IrjZCY","sRS8Otwbo7g","Ff7k1zxBe1I","U_Ry2dM0B34","e9RVh2bXA8M","vptdHEUZN10","ngrBbLTvjN4","AROi9sNCVKs","5whFTc6SaI8","M8LwhRkNaSQ","dfOsUNxc2Xg","PyFQzoJJz_8","e_pdE__o5D8","q-jJnCtuWiQ","a_iU8YeH944","pb_fwnVamdI","boq4EJv5YvM","7CQPvJqea-M","x60xR0TEQ88","X75Qy-GiW4Y","cL_M2MSzYQM","wlTMXFbPfKw","jn-EWfrV-PM","FKq_vltq-Vs","nkPdMQCizIQ","Jsc6bPHe4tM","l1HeItO98FI","tsh7waq3Fyo","BgaIoM0T3cQ","1zEcaGwbHZs","6SdxOgaEzDU","m7acgTuyQJE","QymnTfHHC7c","37o2bFuHIUk","gOagc0RUFlg","M0cHair48Jg","W4TOXpA7ktI","gB3gUq5A1W0","7-h8UA7fFmg","8CfHTQGoPv4","PLCO7eIJHh8","zJRZ9ybACB4","L5rL0pBzmAE","WrXGHXh0XGU","nma9cvzdTOI","O3ZYjfMqAsc","fR7e0N1UkRI","rOheZgDIPUs","FpwYVKN4w2U","O2nEirNPXPM","ikzBo9_Qdnk","7jqVuqVQvvA","kQDT-FbPJUI","0tKbJbLA1HM","K8i5pevvJjM","Cnx03FzveUg","kbsRaNXfsew","Iepb3R9kW3s"]};
 
   var ICON = {
@@ -331,15 +342,24 @@
       ytmEl = $('ytm'), coverEl = $('cover'), artEl = $('art'), barEl = $('bar');
   var segBtns = Array.prototype.slice.call(document.querySelectorAll('.seg button'));
 
-  var mode = 'nj', shuffle = true, ready = false, failed = false, player = null,
-      pendingPlay = false, pendingModePlay = false, hasPlayed = false, lastState = -1, errors = 0,
+  var mode = 'nj', shuffle = true, failed = false, pendingPlay = false, errors = 0,
       apiRequested = false, apiTimer = 0, rafId = 0, curVid = '', curSrc = '';
+
+  var players = { nj: null, jp: null };
+  var pstate = {
+    nj: { ready: false, state: -1, hasPlayed: false },
+    jp: { ready: false, state: -1, hasPlayed: false }
+  };
+
+  function activePlayer() { return players[mode]; }
+  function activeInfo() { return pstate[mode]; }
 
   /* ───────── UI ───────── */
   function setStatus(t) { statusEl.textContent = t; }
 
   function paint() {
-    var st = (ready && player) ? safe(function () { return player.getPlayerState(); }, -1) : -1;
+    var info = activeInfo(), p = activePlayer();
+    var st = (info.ready && p) ? safe(function () { return p.getPlayerState(); }, -1) : -1;
     var playing = st === 1 || st === 3;
     banner.classList.toggle('playing', playing);
     playBtn.innerHTML = playing ? ICON.pause : ICON.play;
@@ -347,12 +367,12 @@
     playBtn.title = playing ? '일시정지' : '재생';
 
     if (failed) { setStatus('YouTube를 불러오지 못했어요 · 탭해서 다시 시도'); return; }
-    if (!ready) { setStatus('불러오는 중…'); return; }
+    if (!info.ready) { setStatus('불러오는 중…'); return; }
     if (st === 1) setStatus('지금 재생 중');
-    else if (st === 3) setStatus(hasPlayed ? '지금 재생 중' : '연결 중…');
+    else if (st === 3) setStatus(info.hasPlayed ? '지금 재생 중' : '연결 중…');
     else if (st === 2) setStatus('일시정지됨 · 탭하면 계속');
     else if (st === 0) setStatus('재생 완료 · 탭하면 다시 재생');
-    else setStatus(hasPlayed ? '탭하면 계속 재생' : '탭하면 바로 재생');
+    else setStatus(info.hasPlayed ? '탭하면 계속 재생' : '탭하면 바로 재생');
   }
 
   function setTrackText(t, n) {
@@ -397,12 +417,13 @@
   }
 
   function refreshTrack() {
-    if (!ready || !player) {
+    var p = activePlayer();
+    if (!p || !activeInfo().ready) {
       setTrackText(PLAYLISTS[mode].first, 1);
       return;
     }
-    var vd = safe(function () { return player.getVideoData(); }, null) || {};
-    var idx = safe(function () { return player.getPlaylistIndex(); }, -1);
+    var vd = safe(function () { return p.getVideoData(); }, null) || {};
+    var idx = safe(function () { return p.getPlaylistIndex(); }, -1);
     var vid = vd.video_id || '';
     var list = LOOKUP[mode] || {};
     var order = ORDER[mode] || [];
@@ -434,11 +455,12 @@
   function stopTick() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
   function tick() {
     rafId = 0;
-    if (ready && player) {
-      var st = safe(function () { return player.getPlayerState(); }, -1);
+    var p = activePlayer();
+    if (p && activeInfo().ready) {
+      var st = safe(function () { return p.getPlayerState(); }, -1);
       if (st === 1) {
-        var d = safe(function () { return player.getDuration(); }, 0) || 0;
-        var c = safe(function () { return player.getCurrentTime(); }, 0) || 0;
+        var d = safe(function () { return p.getDuration(); }, 0) || 0;
+        var c = safe(function () { return p.getCurrentTime(); }, 0) || 0;
         if (d > 0) barEl.style.transform = 'scaleX(' + Math.min(1, Math.max(0, c / d)).toFixed(4) + ')';
         rafId = requestAnimationFrame(tick);
       }
@@ -447,84 +469,84 @@
 
   /* ───────── Player actions ───────── */
   function isPlaying() {
-    if (!ready || !player) return false;
-    var st = safe(function () { return player.getPlayerState(); }, -1);
+    var p = activePlayer();
+    if (!p || !activeInfo().ready) return false;
+    var st = safe(function () { return p.getPlayerState(); }, -1);
     return st === 1 || st === 3;
   }
 
-  function applyShuffle() {
-    if (!ready || !player) return;
-    safe(function () { player.setShuffle(!!shuffle); });
+  function applyShuffle(m) {
+    var p = players[m];
+    if (!p || !pstate[m].ready) return;
+    safe(function () { p.setShuffle(!!shuffle); });
   }
 
   function togglePlay() {
     if (failed) { failed = false; apiRequested = false; ensureApi(); paint(); return; }
-    if (!ready || !player) {
+    var p = activePlayer();
+    if (!p || !activeInfo().ready) {
       pendingPlay = !pendingPlay;
       if (pendingPlay) { if (!apiRequested) ensureApi(); setStatus('불러오는 중…'); }
       return;
     }
-    var st = safe(function () { return player.getPlayerState(); }, -1);
+    var st = safe(function () { return p.getPlayerState(); }, -1);
     if (st === 1 || st === 3) {
-      safe(function () { player.pauseVideo(); });
+      safe(function () { p.pauseVideo(); });
     } else {
       errors = 0;
-      safe(function () { player.playVideo(); });
+      safe(function () { p.playVideo(); });
     }
   }
 
   function nextTrack() {
-    if (!ready || !player) return;
+    var p = activePlayer();
+    if (!p || !activeInfo().ready) return;
     errors = 0;
-    safe(function () { player.nextVideo(); });
-    setTimeout(refreshTrack, 400);
+    safe(function () { p.nextVideo(); });
+    setTimeout(refreshTrack, 450);
   }
 
   function toggleShuffle() {
     shuffle = !shuffle;
     shuffleBtn.classList.toggle('on', shuffle);
     shuffleBtn.setAttribute('aria-pressed', shuffle ? 'true' : 'false');
-    applyShuffle();
-    if (isPlaying()) safe(function () { player.playVideo(); });
+    MODES.forEach(applyShuffle);
     refreshTrack();
   }
 
   function setMode(m) {
     if (m === mode || !PLAYLISTS[m]) return;
     var was = isPlaying();
+    var oldP = players[mode];
+    if (oldP && activeInfo().ready) safe(function () { oldP.pauseVideo(); });
+    stopTick();
     mode = m;
     syncMode();
-    if (!ready || !player) return;
-    var pl = PLAYLISTS[mode];
     errors = 0;
-    pendingModePlay = was;
-    /* cuePlaylist replaces the current playlist; onStateChange(5) applies shuffle and resumes if it was playing */
-    safe(function () { player.cuePlaylist({ list: pl.id, listType: 'playlist', index: 0 }); });
-    setTimeout(function () {
-      if (pendingModePlay) {
-        pendingModePlay = false;
-        applyShuffle();
-        if (ready) safe(function () { player.playVideo(); });
-      }
-      refreshTrack();
-    }, 2500);
-    setTimeout(refreshTrack, 600);
+    pendingPlay = was && !pstate[mode].ready;
+    if (pstate[mode].ready && was) {
+      applyShuffle(mode);
+      safe(function () { players[mode].playVideo(); });
+    }
+    setTimeout(refreshTrack, 500);
     setTimeout(refreshTrack, 1400);
+    paint();
   }
 
   /* ───────── YouTube IFrame API ───────── */
   function ensureApi() {
-    if (ready) return;
-    if (window.YT && window.YT.Player) { createPlayer(); return; }
+    if (window.YT && window.YT.Player) { createAllPlayers(); return; }
     if (apiRequested) return;
     apiRequested = true;
-    window.onYouTubeIframeAPIReady = function () { createPlayer(); };
+    window.onYouTubeIframeAPIReady = function () { createAllPlayers(); };
     var s = document.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
     s.async = true;
     s.onerror = function () { apiFailed(); };
     document.head.appendChild(s);
-    apiTimer = setTimeout(function () { if (!ready) apiFailed(); }, 12000);
+    apiTimer = setTimeout(function () {
+      if (!pstate.nj.ready && !pstate.jp.ready) apiFailed();
+    }, 12000);
   }
 
   function apiFailed() {
@@ -534,15 +556,20 @@
     paint();
   }
 
-  function createPlayer() {
-    if (player || !(window.YT && window.YT.Player)) return;
-    player = safe(function () {
-      return new window.YT.Player('yt-host', {
+  function createAllPlayers() {
+    if (!(window.YT && window.YT.Player)) return;
+    MODES.forEach(createPlayer);
+  }
+
+  function createPlayer(key) {
+    if (players[key]) return;
+    var p = safe(function () {
+      return new window.YT.Player('yt-' + key, {
         width: 320,
         height: 200,
         playerVars: {
           listType: 'playlist',
-          list: PLAYLISTS[mode].id,
+          list: PLAYLISTS[key].id,
           autoplay: 0,
           controls: 0,
           disablekb: 1,
@@ -556,55 +583,57 @@
           origin: location.origin
         },
         events: {
-          onReady: onReady,
-          onStateChange: onStateChange,
-          onError: onError
+          onReady: function () { onReady(key); },
+          onStateChange: function (e) { onStateChange(key, e); },
+          onError: function (e) { onError(key, e); }
         }
       });
     }, null);
-    if (!player) apiFailed();
+    if (p) players[key] = p;
   }
 
-  function onReady() {
-    ready = true; failed = false;
+  function onReady(key) {
+    pstate[key].ready = true;
+    failed = false;
     safe(function () { clearTimeout(apiTimer); });
-    applyShuffle();
-    if (pendingPlay) {
-      pendingPlay = false; errors = 0;
-      safe(function () { player.playVideo(); });
+    applyShuffle(key);
+    if (key === mode) {
+      if (pendingPlay) {
+        pendingPlay = false; errors = 0;
+        safe(function () { players[key].playVideo(); });
+      }
+      refreshTrack();
+      paint();
     }
-    refreshTrack();
-    paint();
   }
 
-  function onStateChange(e) {
-    lastState = e && e.data;
-    if (lastState === 1) {
-      hasPlayed = true; errors = 0;
+  function onStateChange(key, e) {
+    var st = e && e.data;
+    pstate[key].state = st;
+    if (key !== mode) return;
+    if (st === 1) {
+      pstate[key].hasPlayed = true; errors = 0;
       startTick(); refreshTrack();
-    } else if (lastState === 2) {
+    } else if (st === 2) {
       stopTick(); refreshTrack();
-    } else if (lastState === 0) {
+    } else if (st === 0) {
       stopTick();
       barEl.style.transform = 'scaleX(1)';
       refreshTrack();
-    } else if (lastState === 5 || lastState === -1) {
-      if (lastState === 5 && pendingModePlay) {
-        pendingModePlay = false;
-        applyShuffle();
-        safe(function () { player.playVideo(); });
-      }
+    } else if (st === 5 || st === -1) {
       refreshTrack();
     }
     paint();
   }
 
-  function onError(e) {
+  function onError(key, e) {
+    if (key !== mode) return;
     errors++;
-    if (ready && errors <= 4) {
+    var p = activePlayer();
+    if (p && activeInfo().ready && errors <= 4) {
       setStatus('이 곡을 건너뛰는 중…');
       setTimeout(function () {
-        safe(function () { player.nextVideo(); });
+        safe(function () { p.nextVideo(); });
         setTimeout(refreshTrack, 500);
       }, 650);
     } else {
