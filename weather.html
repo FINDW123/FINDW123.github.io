@@ -50,7 +50,7 @@
     position: relative; isolation: isolate;
     width: 100%; max-width: 860px; height: 100%; max-height: 420px;
     display: flex; flex-direction: column;
-    padding: 13px 16px 11px;
+    padding: 14px 16px 12px;
     border-radius: var(--radius);
     border: 1px solid var(--line);
     background:
@@ -81,6 +81,12 @@
       radial-gradient(30% 42% at 12% 96%, rgba(196, 181, 253, .30) 0%, rgba(196, 181, 253, 0) 72%);
   }
   .card > * { position: relative; z-index: 1; }
+  .credit {
+    position: absolute; right: 13px; bottom: 5px; z-index: 1;
+    font-size: 8px; font-weight: 600; letter-spacing: .01em;
+    color: rgba(61, 76, 105, .34);
+    pointer-events: none; user-select: none; -webkit-user-select: none;
+  }
 
   /* ══════════════════════════════════════════════════════════
      Top row · location pill tabs + refresh stamp
@@ -100,7 +106,7 @@
     -webkit-appearance: none; appearance: none; border: 0; background: transparent;
     display: inline-flex; align-items: center; justify-content: center; gap: 2px;
     padding: 4px 11px; border-radius: 999px;
-    font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.012em; line-height: 1.2;
+    font: inherit; font-size: 12px; font-weight: 700; letter-spacing: -.012em; line-height: 1.2;
     color: #5b6c8f; white-space: nowrap; cursor: pointer;
     transition: background .22s ease, color .22s ease, box-shadow .22s ease;
   }
@@ -116,11 +122,11 @@
   .stamp {
     -webkit-appearance: none; appearance: none; cursor: pointer;
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px 8px; border-radius: 999px;
+    padding: 4px 9px; border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, .7);
     background: rgba(255, 255, 255, .42);
     box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset;
-    font: inherit; font-size: 10px; font-weight: 600; letter-spacing: -.01em;
+    font: inherit; font-size: 10.5px; font-weight: 600; letter-spacing: -.01em;
     color: rgba(61, 76, 105, .66); white-space: nowrap;
     font-variant-numeric: tabular-nums;
     transition: background .2s ease, color .2s ease;
@@ -136,10 +142,10 @@
   .hero {
     flex: none;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    margin-top: 9px;
+    margin-top: 10px;
   }
   .now { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .wx { flex: none; width: 68px; height: 68px; display: grid; place-items: center; }
+  .wx { flex: none; width: 80px; height: 80px; display: grid; place-items: center; }
   .wx svg {
     width: 100%; height: 100%; display: block;
     filter: drop-shadow(0 6px 10px rgba(99, 102, 241, .22));
@@ -150,21 +156,21 @@
     display: flex; align-items: flex-start;
     line-height: .92; letter-spacing: -.05em; font-weight: 700; color: var(--ink);
   }
-  .temp { font-size: 50px; font-variant-numeric: tabular-nums; }
-  .deg { font-size: 25px; margin-top: 3px; margin-left: 1px; color: var(--ink-2); }
+  .temp { font-size: 58px; font-variant-numeric: tabular-nums; }
+  .deg { font-size: 28px; margin-top: 4px; margin-left: 1px; color: var(--ink-2); }
   .cond {
-    margin-top: 2px;
-    font-size: 12.5px; font-weight: 600; letter-spacing: -.012em; line-height: 1.25;
+    margin-top: 3px;
+    font-size: 13px; font-weight: 600; letter-spacing: -.012em; line-height: 1.25;
     color: var(--sub); white-space: nowrap;
   }
   .cond #condLabel { color: var(--ink-2); font-weight: 700; }
   .cond .sep { margin: 0 4px; opacity: .45; }
   .cond b { color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-  .chips { flex: none; display: flex; align-items: stretch; gap: 5px; }
+  .chips { flex: none; display: flex; align-items: stretch; gap: 6px; }
   .chip {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    min-width: 54px; padding: 6px 10px 7px;
+    min-width: 58px; padding: 6px 11px 7px;
     border-radius: 13px;
     background: rgba(255, 255, 255, .52);
     border: 1px solid rgba(255, 255, 255, .78);
@@ -172,18 +178,18 @@
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   }
   .chip .k {
-    font-size: 9.5px; font-weight: 700; letter-spacing: .01em; line-height: 1.25;
+    font-size: 10px; font-weight: 700; letter-spacing: .01em; line-height: 1.25;
     color: rgba(61, 76, 105, .56); white-space: nowrap;
   }
   .chip .v {
     display: inline-flex; align-items: baseline; gap: 2px;
-    font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--ink-2);
+    font-size: 13.5px; font-weight: 700; line-height: 1.2; color: var(--ink-2);
     font-variant-numeric: tabular-nums; white-space: nowrap;
   }
-  .chip .ar { font-style: normal; font-size: 7px; line-height: 1; position: relative; top: -1px; }
+  .chip .ar { font-style: normal; font-size: 7.5px; line-height: 1; position: relative; top: -1px; }
   .chip .ar.up { color: #f472b6; }
   .chip .ar.dn { color: #60a5fa; }
-  .chip .drop { font-size: 8.5px; line-height: 1; }
+  .chip .drop { font-size: 9px; line-height: 1; }
 
   /* ══════════════════════════════════════════════════════════
      Tokki tip line
@@ -191,16 +197,16 @@
   .tip {
     flex: none;
     display: flex; align-items: center; gap: 6px;
-    margin-top: 8px; padding: 6px 12px 6px 10px;
+    margin-top: 9px; padding: 7px 13px 7px 10px;
     border-radius: 999px;
     background: linear-gradient(100deg, rgba(255, 255, 255, .68), rgba(255, 255, 255, .44));
     border: 1px solid rgba(255, 255, 255, .80);
     box-shadow: 0 1px 0 rgba(255, 255, 255, .75) inset, 0 5px 12px -10px rgba(99, 102, 241, .45);
-    font-size: 12px; font-weight: 600; letter-spacing: -.012em; line-height: 1.3;
+    font-size: 13px; font-weight: 600; letter-spacing: -.012em; line-height: 1.3;
     color: var(--ink-2); white-space: nowrap; overflow: hidden;
   }
   .tip .bunny {
-    flex: none; font-size: 13px; line-height: 1;
+    flex: none; font-size: 14px; line-height: 1;
     filter: drop-shadow(0 1px 2px rgba(99, 102, 241, .22));
     animation: bob 4.2s ease-in-out infinite;
   }
@@ -208,7 +214,7 @@
 
   /* clean thin divider */
   .divider {
-    flex: none; height: 1px; margin: 9px 4px 6px;
+    flex: none; height: 1px; margin: 10px 4px 7px;
     background: linear-gradient(90deg, rgba(100, 116, 139, 0), rgba(100, 116, 139, .22) 18%, rgba(100, 116, 139, .22) 82%, rgba(100, 116, 139, 0));
   }
 
@@ -233,14 +239,14 @@
     display: flex; align-items: baseline; gap: 3px;
     line-height: 1.15; white-space: nowrap;
   }
-  .fday .dow { font-size: 11.5px; font-weight: 700; color: var(--ink-2); letter-spacing: -.01em; }
-  .fday .date { font-size: 10px; font-weight: 600; color: rgba(61, 76, 105, .5); font-variant-numeric: tabular-nums; }
+  .fday .dow { font-size: 12px; font-weight: 700; color: var(--ink-2); letter-spacing: -.01em; }
+  .fday .date { font-size: 10.5px; font-weight: 600; color: rgba(61, 76, 105, .5); font-variant-numeric: tabular-nums; }
   .fday.tomorrow .dow { color: #4f6ef7; }
-  .fday .ic { width: clamp(30px, 10.5vh, 44px); height: clamp(30px, 10.5vh, 44px); flex: none; display: grid; place-items: center; margin: 1px 0; }
+  .fday .ic { width: clamp(32px, 12.5vh, 48px); height: clamp(32px, 12.5vh, 48px); flex: none; display: grid; place-items: center; margin: 1px 0; }
   .fday .ic svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(99, 102, 241, .16)); }
   .fday .tt {
     display: flex; align-items: baseline; gap: 3px;
-    font-size: 12px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+    font-size: 12.5px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
   }
   .fday .hi { font-weight: 700; color: var(--ink); }
   .fday .lo { font-weight: 600; color: rgba(61, 76, 105, .48); }
@@ -251,7 +257,7 @@
     border: 1px solid rgba(255, 255, 255, .88);
     box-shadow: 0 1px 0 rgba(255, 255, 255, .82) inset, 0 6px 14px -10px rgba(236, 72, 153, .55);
   }
-  .fday.xmas .dow { font-size: 11.5px; }
+  .fday.xmas .dow { font-size: 12px; }
   .fday.xmas .date { color: #db2777; font-weight: 700; }
   .fday.placeholder { opacity: .55; }
 
@@ -262,88 +268,95 @@
      Narrow columns (small phone / folded screen)
      ══════════════════════════════════════════════════════════ */
   @container (max-width: 430px) {
-    .card { padding: 10px 10px 8px; }
+    .card { padding: 11px 10px 9px; }
+    .credit { right: 9px; bottom: 4px; font-size: 7.5px; }
     .seg button { font-size: 10.5px; padding: 4px 8px; }
     .stamp { font-size: 9.5px; padding: 3px 6px; gap: 3px; }
     .stamp svg { width: 9px; height: 9px; }
-    .hero { margin-top: 7px; gap: 6px; }
+    .hero { margin-top: 8px; gap: 6px; }
     .now { gap: 5px; }
-    .wx { width: 52px; height: 52px; }
-    .temp { font-size: 40px; }
-    .deg { font-size: 21px; margin-top: 2px; }
-    .cond { font-size: 10.5px; }
+    .wx { width: 58px; height: 58px; }
+    .temp { font-size: 45px; }
+    .deg { font-size: 23px; margin-top: 3px; }
+    .cond { font-size: 11px; margin-top: 2px; }
     .chips { gap: 4px; }
-    .chip { min-width: 0; padding: 4px 6px 5px; border-radius: 11px; }
-    .chip .k { font-size: 8px; letter-spacing: 0; }
-    .chip .v { font-size: 11px; gap: 1px; }
-    .chip .ar { font-size: 6px; }
-    .chip .drop { font-size: 7.5px; }
-    .tip { margin-top: 6px; padding: 5px 9px 5px 8px; font-size: 11px; gap: 4px; }
-    .tip .bunny { font-size: 12px; }
-    .divider { margin: 7px 3px 4px; }
+    .chip { min-width: 0; padding: 5px 7px 6px; border-radius: 12px; }
+    .chip .k { font-size: 9px; letter-spacing: 0; }
+    .chip .v { font-size: 12px; gap: 1px; }
+    .chip .ar { font-size: 6.5px; }
+    .chip .drop { font-size: 8px; }
+    .tip { margin-top: 7px; padding: 6px 10px 6px 8px; font-size: 11.5px; gap: 4px; }
+    .tip .bunny { font-size: 13px; }
+    .divider { margin: 8px 3px 5px; }
     .fday { padding: 5px 2px; gap: 3px; }
-    .fday .dow { font-size: 10.5px; }
-    .fday .date { font-size: 9px; }
-    .fday .ic { width: clamp(26px, 9vh, 36px); height: clamp(26px, 9vh, 36px); }
-    .fday .tt { font-size: 11px; gap: 2px; }
+    .fday .dow { font-size: 11px; }
+    .fday .date { font-size: 9.5px; }
+    .fday .ic { width: clamp(28px, 12vh, 42px); height: clamp(28px, 12vh, 42px); }
+    .fday .tt { font-size: 11.5px; gap: 2px; }
+  }
+  @container (max-width: 311px) {
+    .chip .k { display: none; }
   }
   @container (max-width: 279px) {
     .fday .date { display: none; }
-    .chip .k { display: none; }
   }
 
   /* ══════════════════════════════════════════════════════════
      Wide columns (desktop Notion)
      ══════════════════════════════════════════════════════════ */
   @container (min-width: 540px) {
-    .card { padding: 14px 20px 12px; }
+    .card { padding: 14px 20px 13px; }
+    .credit { right: 16px; bottom: 5px; }
     .seg button { font-size: 12px; padding: 5px 13px; }
     .stamp { font-size: 10.5px; padding: 4px 10px; }
-    .hero { margin-top: 10px; }
-    .wx { width: 76px; height: 76px; }
-    .temp { font-size: 56px; }
-    .deg { font-size: 26px; }
-    .cond { font-size: 13px; }
+    .hero { margin-top: 11px; }
+    .wx { width: 84px; height: 84px; }
+    .temp { font-size: 60px; }
+    .deg { font-size: 27px; }
+    .cond { font-size: 13.5px; }
     .chips { gap: 6px; }
     .chip { min-width: 66px; padding: 6px 13px 7px; border-radius: 15px; }
-    .chip .k { font-size: 10px; }
-    .chip .v { font-size: 13.5px; }
-    .tip { margin-top: 9px; padding: 6px 13px 6px 10px; font-size: 12.5px; }
-    .tip .bunny { font-size: 14px; }
-    .divider { margin: 9px 4px 6px; }
-    .fday { gap: 3px; }
-    .fday .dow { font-size: 12px; }
-    .fday .date { font-size: 10.5px; }
-    .fday .ic { width: clamp(34px, 10.5vh, 44px); height: clamp(34px, 10.5vh, 44px); }
-    .fday .tt { font-size: 12.5px; gap: 4px; }
+    .chip .k { font-size: 10.5px; }
+    .chip .v { font-size: 14px; }
+    .tip { margin-top: 10px; padding: 7px 14px 7px 11px; font-size: 13px; }
+    .tip .bunny { font-size: 15px; }
+    .divider { margin: 10px 4px 7px; }
+    .fday { gap: 3px; padding: 7px 2px; }
+    .fday .dow { font-size: 12.5px; }
+    .fday .date { font-size: 11px; }
+    .fday .ic { width: clamp(34px, 12.5vh, 48px); height: clamp(34px, 12.5vh, 48px); }
+    .fday .tt { font-size: 13px; gap: 4px; }
   }
 
   /* ══════════════════════════════════════════════════════════
      Height adaptation (embed viewport height = media height)
      ══════════════════════════════════════════════════════════ */
   @media (min-height: 400px) {
-    .card { padding: 16px 18px 14px; }
+    .card { padding: 17px 18px 15px; }
     .hero { margin-top: 12px; }
-    .wx { width: 80px; height: 80px; }
-    .temp { font-size: 58px; }
-    .deg { font-size: 27px; }
-    .cond { font-size: 13px; }
-    .chip { padding: 6px 12px 7px; }
-    .tip { margin-top: 10px; padding: 7px 13px 7px 10px; font-size: 12.5px; }
-    .divider { margin: 10px 4px 8px; }
-    .fday { gap: 4px; padding: 9px 2px 10px; }
-    .fday .ic { width: 44px; height: 44px; }
+    .wx { width: 86px; height: 86px; }
+    .temp { font-size: 62px; }
+    .deg { font-size: 29px; }
+    .cond { font-size: 13.5px; }
+    .chip { padding: 7px 12px 8px; }
+    .tip { margin-top: 10px; padding: 8px 14px 8px 11px; font-size: 13.5px; }
+    .divider { margin: 11px 4px 8px; }
+    .fday { gap: 4px; padding: 8px 2px; }
+    .fday .ic { width: clamp(42px, 12.5vh, 54px); height: clamp(42px, 12.5vh, 54px); }
+    .fday .dow { font-size: 12.5px; }
+    .fday .date { font-size: 11px; }
+    .fday .tt { font-size: 13px; }
   }
   @media (max-height: 286px) {
-    .card { padding: 8px 12px 7px; }
-    .hero { margin-top: 5px; }
-    .wx { width: 48px; height: 48px; }
-    .temp { font-size: 38px; }
-    .deg { font-size: 19px; }
-    .tip { margin-top: 5px; padding: 4px 9px 4px 8px; font-size: 10.5px; }
-    .divider { margin: 5px 4px 3px; }
+    .card { padding: 9px 12px 8px; }
+    .hero { margin-top: 6px; }
+    .wx { width: 52px; height: 52px; }
+    .temp { font-size: 40px; }
+    .deg { font-size: 20px; }
+    .tip { margin-top: 6px; padding: 5px 10px 5px 9px; font-size: 11px; }
+    .divider { margin: 6px 4px 4px; }
     .fday { padding: 4px 2px; }
-    .fday .ic { width: 26px; height: 26px; }
+    .fday .ic { width: 30px; height: 30px; }
   }
 
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -380,10 +393,10 @@
           <div class="cond"><span id="condLabel">불러오는 중</span><span class="sep">·</span>체감 <b id="feels">--°</b></div>
         </div>
       </div>
-      <div class="chips">
-        <div class="chip"><span class="k">오늘 최고</span><span class="v"><i class="ar up">▲</i><span id="hi">--°</span></span></div>
-        <div class="chip"><span class="k">오늘 최저</span><span class="v"><i class="ar dn">▼</i><span id="lo">--°</span></span></div>
-        <div class="chip"><span class="k">강수확률</span><span class="v"><span class="drop" aria-hidden="true">💧</span><span id="pop">--%</span></span></div>
+      <div class="chips" aria-label="오늘 기온과 강수확률">
+        <div class="chip" title="오늘 최고 기온"><span class="k">최고</span><span class="v"><i class="ar up">▲</i><span id="hi">--°</span></span></div>
+        <div class="chip" title="오늘 최저 기온"><span class="k">최저</span><span class="v"><i class="ar dn">▼</i><span id="lo">--°</span></span></div>
+        <div class="chip" title="오늘 강수확률"><span class="k">강수확률</span><span class="v"><span class="drop" aria-hidden="true">💧</span><span id="pop">--%</span></span></div>
       </div>
     </div>
 
@@ -392,6 +405,7 @@
     <div class="divider" aria-hidden="true"></div>
 
     <div class="forecast" id="forecast" role="list" aria-label="앞으로 5일 예보"></div>
+    <span class="credit" aria-hidden="true">Open-Meteo</span>
   </section>
 </div>
 
