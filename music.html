@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light">
+<title>🐰 NewJeans · J-POP — Music Banner</title>
+<style>
+  :root {
+    --ink: #1c2740;
+    --sub: rgba(61, 76, 105, .66);
+    --line: rgba(255, 255, 255, .78);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+      "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color: var(--ink);
+  }
+  .viewport {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    padding: clamp(4px, 2.4vh, 14px) clamp(6px, 2vw, 14px);
+  }
+
+  /* ── Glass banner card ── */
+  .banner {
+    position: relative;
+    width: 100%; max-width: 820px;
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 11px 16px;
+    padding: clamp(12px, 4vh, 18px) clamp(14px, 3vw, 22px);
+    border-radius: 26px;
+    background:
+      radial-gradient(120% 170% at 0% 0%, rgba(255,255,255,.92) 0%, rgba(255,255,255,0) 54%),
+      radial-gradient(90% 150% at 100% 100%, rgba(251,207,232,.72) 0%, rgba(251,207,232,0) 62%),
+      radial-gradient(70% 130% at 100% 0%, rgba(191,219,254,.55) 0%, rgba(191,219,254,0) 60%),
+      linear-gradient(118deg, #dbeafe 0%, #e9edff 46%, #fce7f3 100%);
+    border: 1px solid var(--line);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.85) inset,
+      0 -1px 0 rgba(255,255,255,.35) inset,
+      0 18px 40px -18px rgba(99,102,241,.40),
+      0 8px 22px -12px rgba(236,72,153,.24);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none; -webkit-user-select: none;
+    isolation: isolate;
+    outline: none;
+    transition: transform .35s cubic-bezier(.34, 1.4, .64, 1), box-shadow .35s ease;
+  }
+  .banner:active { transform: scale(.994); }
+  .banner:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(147,197,253,.85), 0 18px 40px -18px rgba(99,102,241,.40); }
+  /* thin moving sheen */
+  .banner::before {
+    content: ""; position: absolute; inset: -1px; z-index: 0; pointer-events: none;
+    background: linear-gradient(112deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.48) 46%, rgba(255,255,255,0) 62%);
+    transform: translateX(-130%);
+    transition: transform 1.3s cubic-bezier(.22,.61,.36,1);
+  }
+  .banner:hover::before { transform: translateX(130%); }
+  .banner > * { position: relative; z-index: 1; }
+
+  /* ── Artwork / bunny ── */
+  .art {
+    position: relative; flex: none;
+    width: 58px; height: 58px; border-radius: 16px; overflow: hidden;
+    display: grid; place-items: center;
+    background: linear-gradient(140deg, #bfdbfe 0%, #dbeafe 30%, #ede9fe 55%, #fbcfe8 100%);
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.7) inset,
+      0 8px 16px -8px rgba(99,102,241,.5),
+      0 1px 2px rgba(100,116,139,.18);
+    transition: transform .4s cubic-bezier(.34,1.4,.64,1);
+  }
+  .banner.playing .art { transform: scale(1.03); }
+  .art img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0; transition: opacity .5s ease;
+  }
+  .art img.show { opacity: 1; }
+  .art .bunny {
+    width: 72%; height: 72%;
+    filter: drop-shadow(0 2px 4px rgba(99,102,241,.28));
+    transition: opacity .3s ease, transform .4s cubic-bezier(.34,1.4,.64,1);
+  }
+  .art.has-art .bunny { opacity: 0; transform: scale(.8); }
+  .art .badge {
+    position: absolute; right: 3px; bottom: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(140deg, rgba(147,197,253,.96), rgba(249,168,212,.96));
+    box-shadow: 0 1px 3px rgba(99,102,241,.35), 0 0 0 1px rgba(255,255,255,.7) inset;
+  }
+  .art .badge svg { width: 12px; height: 12px; display: block; }
+
+  /* ── Track text ── */
+  .meta { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .eyebrow {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .13em;
+    color: #5b6c8f; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden;
+    line-height: 1.2; min-height: 12px;
+  }
+  .eyebrow .sep { opacity: .45; letter-spacing: 0; }
+  .eyebrow #counter { letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+  .title {
+    font-size: clamp(16px, 1.4vw + 10px, 20px);
+    font-weight: 700; color: var(--ink);
+    letter-spacing: -.028em; line-height: 1.22;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sub {
+    font-size: 11.5px; font-weight: 500; color: var(--sub);
+    letter-spacing: -.01em; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ── Mini equalizer ── */
+  .eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 12px; flex: none; }
+  .eq i {
+    display: block; width: 2.5px; height: 100%; border-radius: 99px;
+    background: linear-gradient(180deg, #60a5fa 0%, #a78bfa 55%, #f472b6 100%);
+    transform-origin: 50% 100%; transform: scaleY(.32);
+    opacity: .45;
+    transition: transform .4s ease, opacity .3s ease;
+  }
+  .banner.playing .eq i { opacity: 1; animation: eq-bounce 900ms ease-in-out infinite; }
+  .banner.playing .eq i:nth-child(1) { animation-duration: 840ms; animation-delay: -160ms; }
+  .banner.playing .eq i:nth-child(2) { animation-duration: 620ms; animation-delay: -420ms; }
+  .banner.playing .eq i:nth-child(3) { animation-duration: 980ms; animation-delay: -260ms; }
+  .banner.playing .eq i:nth-child(4) { animation-duration: 700ms; animation-delay: -80ms; }
+  @keyframes eq-bounce {
+    0%, 100% { transform: scaleY(.3); }
+    50% { transform: scaleY(1); }
+  }
+
+  /* ── Controls ── */
+  .controls { flex: none; display: flex; align-items: center; gap: 7px; margin-left: auto; }
+  .btn {
+    -webkit-appearance: none; appearance: none;
+    border: 1px solid rgba(255,255,255,.78);
+    background: rgba(255,255,255,.46);
+    color: #3b4a68;
+    display: grid; place-items: center;
+    padding: 0; cursor: pointer;
+    box-shadow: 0 2px 6px -2px rgba(100,116,139,.28), 0 1px 0 rgba(255,255,255,.7) inset;
+    transition: transform .22s cubic-bezier(.34,1.56,.64,1), background .2s ease, color .2s ease, box-shadow .2s ease;
+  }
+  .btn svg { display: block; fill: currentColor; }
+  .btn:hover { background: rgba(255,255,255,.8); }
+  .btn:active { transform: scale(.92); }
+  .btn.icon { width: 32px; height: 32px; border-radius: 50%; }
+  .btn.on { background: #fff; color: #6366f1; box-shadow: 0 3px 10px -3px rgba(99,102,241,.5), 0 1px 0 rgba(255,255,255,.8) inset; }
+  .btn.play {
+    width: 48px; height: 48px; border-radius: 50%;
+    color: #1c2740;
+    background: linear-gradient(140deg, #bfdbfe 0%, #c7d2fe 42%, #fbcfe8 100%);
+    border-color: rgba(255,255,255,.88);
+    box-shadow:
+      0 8px 18px -6px rgba(99,102,241,.55),
+      0 3px 8px -2px rgba(236,72,153,.32),
+      0 1px 0 rgba(255,255,255,.85) inset;
+  }
+  .btn.play:hover { filter: brightness(1.035); background: linear-gradient(140deg, #bfdbfe 0%, #c7d2fe 42%, #fbcfe8 100%); }
+  .btn.play:active { transform: scale(.93); }
+
+  /* ── Mode segmented control + YouTube Music link ── */
+  .side { flex: none; display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: flex; padding: 3px; border-radius: 999px;
+    background: rgba(255,255,255,.42);
+    border: 1px solid rgba(255,255,255,.72);
+    box-shadow: inset 0 1px 2px rgba(100,116,139,.1);
+  }
+  .seg button {
+    -webkit-appearance: none; appearance: none; border: 0; background: transparent;
+    padding: 5px 11px; border-radius: 999px;
+    font: inherit; font-size: 11px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15;
+    color: #64748b; cursor: pointer; white-space: nowrap;
+    transition: background .25s ease, color .25s ease, box-shadow .25s ease;
+  }
+  .seg button.active {
+    background: #fff; color: #1c2740;
+    box-shadow: 0 1px 4px rgba(100,116,139,.26), 0 0 0 .5px rgba(100,116,139,.06);
+  }
+  .ytm {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 600; letter-spacing: -.01em;
+    color: #64748b; text-decoration: none;
+    padding: 6px 9px; border-radius: 999px; white-space: nowrap;
+    transition: background .2s ease, color .2s ease;
+  }
+  .ytm:hover { background: rgba(255,255,255,.62); color: #334155; }
+  .ytm svg { display: block; opacity: .7; }
+
+  /* ── Thin progress line ── */
+  .progress {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    pointer-events: none; z-index: 2;
+  }
+  .progress i {
+    display: block; height: 100%; width: 100%;
+    transform-origin: 0 50%; transform: scaleX(0);
+    background: linear-gradient(90deg, #60a5fa 0%, #c084fc 52%, #f472b6 100%);
+    border-radius: 0 99px 99px 0; opacity: .9;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 660px) {
+    .banner { gap: 10px 10px; padding: 13px 14px; border-radius: 22px; }
+    .art { width: 50px; height: 50px; border-radius: 14px; }
+    .btn.play { width: 44px; height: 44px; }
+    .btn.icon { width: 30px; height: 30px; }
+    .controls { gap: 6px; }
+    .title { font-size: 16.5px; }
+    .side { flex: 1 1 100%; order: 5; justify-content: space-between; margin-top: -2px; }
+  }
+  @media (max-width: 345px) {
+    #shuffleBtn { display: none; }
+    .meta { flex-basis: 90px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .banner, .art, .btn, .art .bunny { transition: none; }
+    .banner::before { display: none; }
+    .banner.playing .eq i { animation: none; transform: scaleY(.6); }
+  }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <section class="banner" id="banner" tabindex="0" role="group" aria-label="뮤직 배너 — 탭하면 바로 재생">
+
+    <div class="art" id="art" aria-hidden="true">
+      <img id="cover" alt="" decoding="async">
+      <svg class="bunny" viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="#fff">
+          <rect x="19" y="5" width="9" height="25" rx="4.5"/>
+          <rect x="36" y="5" width="9" height="25" rx="4.5"/>
+          <ellipse cx="32" cy="42" rx="18" ry="15"/>
+        </g>
+        <g fill="#f9a8d4">
+          <rect x="21.6" y="8.4" width="3.8" height="16" rx="1.9" opacity=".85"/>
+          <rect x="38.6" y="8.4" width="3.8" height="16" rx="1.9" opacity=".85"/>
+        </g>
+        <g fill="#3b4a68">
+          <circle cx="25.4" cy="40.4" r="2.1"/>
+          <circle cx="38.6" cy="40.4" r="2.1"/>
+        </g>
+        <ellipse cx="32" cy="45.6" rx="2.1" ry="1.5" fill="#f472b6"/>
+        <circle cx="20.4" cy="46" r="2.5" fill="#fbcfe8" opacity=".95"/>
+        <circle cx="43.6" cy="46" r="2.5" fill="#fbcfe8" opacity=".95"/>
+      </svg>
+      <span class="badge">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5.4" y="2.6" width="4" height="10.4" rx="2" fill="#fff"/>
+          <rect x="14.6" y="2.6" width="4" height="10.4" rx="2" fill="#fff"/>
+          <circle cx="12" cy="15.2" r="6.6" fill="#fff"/>
+          <circle cx="9.5" cy="14.8" r=".95" fill="#64748b"/>
+          <circle cx="14.5" cy="14.8" r=".95" fill="#64748b"/>
+        </svg>
+      </span>
+    </div>
+
+    <div class="meta">
+      <div class="eyebrow">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="modeLabel">NEWJEANS</span>
+        <span class="sep">·</span>
+        <span id="counter">1 / 39</span>
+      </div>
+      <div class="title" id="title">Supernatural</div>
+      <div class="sub" id="status">불러오는 중…</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn icon on" id="shuffleBtn" type="button" aria-label="셔플" aria-pressed="true" title="셔플">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+      </button>
+      <button class="btn icon" id="nextBtn" type="button" aria-label="다음 곡" title="다음 곡">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6.4 5.7c-.85-.52-1.9.09-1.9 1.08v10.44c0 .99 1.05 1.6 1.9 1.08l7.6-4.35v3.27c0 .99 1.05 1.6 1.9 1.08l7.3-4.17c.82-.47.82-1.65 0-2.12l-7.3-4.17c-.85-.52-1.9.09-1.9 1.08v3.27L6.4 5.7z"/></svg>
+      </button>
+      <button class="btn play" id="playBtn" type="button" aria-label="재생" title="재생"></button>
+    </div>
+
+    <div class="side">
+      <div class="seg" role="tablist" aria-label="플레이리스트">
+        <button type="button" class="active" data-mode="nj" role="tab" aria-selected="true">NewJeans</button>
+        <button type="button" data-mode="jp" role="tab" aria-selected="false">J-POP</button>
+      </div>
+      <a class="ytm" id="ytm" href="https://music.youtube.com/playlist?list=PL_bz3Z6iH2Pberokd1nFi9NUr22ElTSx9" target="_blank" rel="noopener noreferrer">
+        YouTube Music
+        <svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path fill="currentColor" d="M7.5 5.5h11v11h-2.2V9.26L6.86 18.7 5.3 17.14 14.74 7.7H7.5V5.5z"/></svg>
+      </a>
+    </div>
+
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  </section>
+</div>
+
+<!-- 숨겨진 YouTube 플레이어 (소리만 재생, 화면에는 안 보임) -->
+<div id="yt-host" aria-hidden="true"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PLAYLISTS = {
+    nj: { id: 'PL_bz3Z6iH2Pberokd1nFi9NUr22ElTSx9', label: 'NEWJEANS', count: 39,  first: 'Supernatural' },
+    jp: { id: 'PLaodxkj-4NkSJ3vCfuFytfP29lgH3Eb1S', label: 'J-POP',    count: 356, first: 'YOASOBI「アイドル」' }
+  };
+  var LOOKUP = {"nj":{"8yXGI3kcLsw":"Supernatural","B1Vv1zQyR04":"Right Now","uwlpTFqRChQ":"Supernatural (Instrumental)","ck6MiZYXF6Q":"Right Now (Instrumental)","vrM2mrI83uk":"How Sweet","GV_HP7yoIyc":"Bubble Gum","Pn6NvSeI8Og":"How Sweet (Instrumental)","Elq9yHuz4ZU":"Bubble Gum (Instrumental)","Dk9L4P1qP2g":"Ditto – 250 Remix","MEAfAviN1Ms":"OMG – FRNK Remix","gIwcxYidIA8":"Attention – 250 Remix","zfCXPtfCNkU":"Hype Boy – 250 Remix","Tca6jgfhn4A":"Cookie – FRNK Remix","4UaUJ_cRTUA":"Hurt – 250 Remix","k2FGXJo5Ifs":"Ditto – 250 Remix (Instrumental)","o1ptROZF4hY":"OMG – FRNK Remix (Instrumental)","CZdMC3KDnco":"Attention – 250 Remix (Instrumental)","t9ERIqgb7TY":"Hype Boy – 250 Remix (Instrumental)","74j5EMPzZdA":"Cookie – FRNK Remix (Instrumental)","-1H9bv3EG8g":"Hurt – 250 Remix (Instrumental)","BEi3tU61ixc":"Beautiful Restriction","vyqcKf0ilNY":"New Jeans","0c7zGU2C2mM":"Super Shy","XCkpalH6Ppk":"ETA","-jEmhjZr8RE":"Cool With You","SXM1q0CTfew":"Get Up","nFigEiB9P5c":"ASAP","qNmi3ir7ptE":"Zero (J.I.D Remix)","pMVpKyipkWU":"Zero","2Kff0U8w-aU":"OMG","V6TEcoNUmc8":"Ditto","-g9I2neQR7w":"Ditto","kdOS94IjzzE":"Attention","ghrlZIMDzbM":"Hype Boy","0M4QMVQJRsw":"Cookie","8QWtOgBJZNc":"Hurt"},"jp":{"ZRtdQ81jPUQ":"YOASOBI「アイドル」 Official Music Video","mLW35YMzELE":"Creepy Nuts「Bling-Bang-Bang-Born」×TV Anime「マッシュル-MASHLE-」　Collaboration Music Video","YkVjY1F-Eoc":"SPYAIR『オレンジ』Music Video（『劇場版ハイキュー!! ゴミ捨て場の決戦』主題歌）","1a3b7ZpUcn4":"MY FIRST STORY × HYDE – “MUGEN” (from Anime “Demon Slayer: Kimetsu no Yaiba”) Official Music Video","tRwHpyOq4P4":"Creepy Nuts - オトノケ(Otonoke) 【Official MV】 [Dandadan OP]","tLQLa6lM3Us":"Aimer「Zankyosanka」MUSIC VIDEO（Demon Slayer:Kimetsu no Yaiba Entertainment District Arc Theme Song）","4DxL6IKmXx4":"LiSA 『炎』 -MUSiC CLiP-","M2cckDmNLMI":"米津玄師 Kenshi Yonezu - KICKBACK","fhzKLBZJC3w":"King Gnu - SPECIALZ","ZFoJYI7Q4iA":"KANA-BOON 『シルエット』Music Video","KpsJWFuVTdI":"いきものがかり 『ブルーバード』Music Video","ipBCtl0j4O8":"nobodyknows+ \"Hero's Come Back!!\"","zejYD43HyQo":"FLOW「GO!!!」MUSIC VIDEO (TVアニメ『NARUTO -ナルト-』OPテーマ)","8tQiWHXSGN0":"ファタール / GEMN - Fatal / GEMN","B7BxrAAXl94":"【Lyric Video】結束バンド「ギターと孤独と蒼い惑星」／ TVアニメ「ぼっち・ざ・ろっく！」第5話劇中曲","3eytpBOkOFA":"YOASOBI「祝福」Official Music Video (『機動戦士ガンダム 水星の魔女』オープニングテーマ)","Jb6Zlg30rgk":"MAN WITH A MISSION×milet「인연의 기적」Music Video","zuoVd2QNxJo":"青のすみか / キタニタツヤ - Where Our Blue Is / Tatsuya Kitani","NFMmSOWPj_k":"【239】[feat. 花譜, ツミキ] トウキョウ・シャンディ・ランデヴ / MAISONdes","R3V4sAXUJ-g":"ꉈꀧ꒒꒒ꁄꍈꍈꀧ꒦ꉈ ꉣꅔꎡꅔꁕꁄ - U","v-WcMQbXbKY":"緑黄色社会『花になって』Official Video / Ryokuoushoku Shakai – Be a flower","yGcm81aaTHg":"LiSA 『明け星』 -MUSiC CLiP-（テレビアニメ「鬼滅の刃」無限列車編 オープニングテーマ）","kGY6N9DL4Jw":"羊文学 - more than words (Official Music Video) [TVアニメ『呪術廻戦』「渋谷事変」エンディングテーマ]","4jWzGkRsHw8":"崎山蒼志 Soushi Sakiyama / 燈 Akari [Official Music Video]","e6uOkHm8vcQ":"センチミリメンタル 『キヅアト』 Music Video","vZUyKVE9dus":"milet×MAN WITH A MISSION「コイコガレ」MUSIC VIDEO(テレビアニメ「鬼滅の刃」刀鍛冶の里編 エンディングテーマ)","dYzgZVhiqmU":"ꉈꀧ꒒꒒ꁄꍈꍈꀧ꒦ꉈ ꉣꅔꎡꅔꁕꁄ × 椎名林檎 - Ｗ●ＲＫ","E9Dru15yq9w":"yama『色彩』MV（TVアニメ「SPYxFAMILY」第2クールエンディング主題歌）","tLsJQ5srVQA":"ALI - LOST IN PARADISE feat. AKLO（Re-edit ver.）","QORbTrXHpsA":"Aimer「朝が来る」MUSIC VIDEO（テレビアニメ「鬼滅の刃」遊郭編エンディングテーマ）","W3YfiVGSbus":"西川貴教 with t.komuro - FREEDOM × 『機動戦士ガンダムSEED FREEDOM』 Collaboration Music Video","Odv-zbpy-Y8":"yama『Oz.』MV","IEEJA1ZeQaI":"恋愛脳 / ナナヲアカリ","Yo83M-KOc7k":"女王蜂『メフィスト(Mephisto)』Official MV","ba8XoFqIJVY":"PEOPLE 1 “DOGLAND” （Official Video）","Y4nEEZwckuU":"YOASOBI「群青」Official Music Video","2Od7QCsyqkE":"【MV】鈴木雅之『DADDY ! DADDY ! DO ! feat. 鈴木愛理』TVアニメ「かぐや様は告らせたい？～天才たちの恋愛頭脳戦～」OP主題歌","LFoyXEFaz2Q":"natori - Absolute Zero","fE9trKOuT3Q":"LONGMAN “spiral”(“Mushoku Tensei Ⅱ Jobless Reincarnation”Opening theme)","fwzRR6Bsro4":"【373】[feat. 美波, SAKURAmoti] アイウエ / MAISONdes","cRFSbeHXFwk":"錠剤 / TOOBOE","fqYFkPeYqoI":"SawanoHiroyuki[nZk]:Laco「Hands Up to the Sky」Music Video ８６―エイティシックス― ver.","x1FV6IrjZCY":"LiSA『紅蓮華』-MUSiC CLiP-（テレビアニメ「鬼滅の刃」竈門炭治郎 立志編 オープニングテーマ）","sRS8Otwbo7g":"あかせあかり / 恋ノ行方  (My Dress-Up Darling / Official Music Video)","Ff7k1zxBe1I":"LiSA 『往け』 -MUSiC CLiP- （『劇場版 ソードアート・オンライン -プログレッシブ- 星なき夜のアリア』主題歌）","U_Ry2dM0B34":"宇多田ヒカル『PINK BLOOD』","e9RVh2bXA8M":"聖者の行進 / キタニタツヤ – When The Weak Go Marching In / Tatsuya Kitani","vptdHEUZN10":"【MV】鈴木雅之 feat. すぅ『GIRI GIRI』TVアニメ「かぐや様は告らせたい-ウルトラロマンティック-」OP主題歌","ngrBbLTvjN4":"Aimer「星の消えた夜に -rit. ver.-」MUSIC VIDEO(new album『星の消えた夜に』now on sale）","AROi9sNCVKs":"【333】[feat. asmi, すりぃ] アイワナムチュー / MAISONdes","5whFTc6SaI8":"LiSA 『白銀』 -MUSiC CLiP-（テレビアニメ「鬼滅の刃」無限列車編 エンディングテーマ）","M8LwhRkNaSQ":"ReoNa 『ないない』-Music Video-","dfOsUNxc2Xg":"SawanoHiroyuki[nZk]:Honoka Takahashi『LilaS』×TVアニメ「８６―エイティシックス―」Collaboration Movie","PyFQzoJJz_8":"DISH// - No.1 [Official Video] (TVアニメ「僕のヒーローアカデミア」第5期OPテーマ/MY HERO ACADEMIA OPENING THEME)","e_pdE__o5D8":"【Official】Uru 「アンビバレント」 TVアニメ『薬屋のひとりごと』第2クールOPテーマ","q-jJnCtuWiQ":"sumika / Shake & Shake【Music Video】※アニメ「美少年探偵団」オープニングテーマ","a_iU8YeH944":"SawanoHiroyuki[nZk]:Laco「FAKEit」Music Video Fate/strange Fake -Whispers of Dawn- ver.","pb_fwnVamdI":"スカー / キタニタツヤ - Scar / Tatsuya Kitani","boq4EJv5YvM":"『01(ZERO ICHI)』Official MV","7CQPvJqea-M":"ビビっとラブ／CHiCO with HoneyWorks meets まふまふ","x60xR0TEQ88":"【Official】Uru 『紙一重』 TVアニメ「地獄楽」エンディングテーマ","X75Qy-GiW4Y":"Aimer 「Deep down」MUSIC VIDEO（TVアニメ「チェンソーマン」エンディング・テーマ）","cL_M2MSzYQM":"Dokimeki Diary - asmi feat. Chinozo (Official Music Video)","wlTMXFbPfKw":"奇縁ロマンス / ナナヲアカリ","jn-EWfrV-PM":"崎山蒼志 「嘘じゃない」 /  Soushi Sakiyama - \"Believe\"","FKq_vltq-Vs":"TK from 凛として時雨 『first death』Music Video (TVアニメ「チェンソーマン」第8話エンディング・テーマ）","nkPdMQCizIQ":"女王蜂『バイオレンス(VIOLENCE)』Official MV","Jsc6bPHe4tM":"SawanoHiroyuki[nZk]:TOMORROW X TOGETHER 『LEveL』 Music Video","l1HeItO98FI":"DISH// - プランA [Official Video]｜TVアニメ「逃げ上手の若君」 オープニングテーマ","tsh7waq3Fyo":"yama『slash』Music Video（TVアニメ『機動戦士ガンダム 水星の魔女』Season2 OP）","BgaIoM0T3cQ":"玉置成実「Believe」Music Video","1zEcaGwbHZs":"Sasanomaly（ササノマリイ） 『空と虚』MV　アニメ「ヴァニタスの手記」オープニングテーマ","6SdxOgaEzDU":"MAN WITH A MISSION「Merry-Go-Round」","m7acgTuyQJE":"SennaRin「最果て」Music Video（TVアニメ『BLEACH 千年血戦篇』 エンディングテーマ）","QymnTfHHC7c":"ヒミツ恋ゴコロ／CHiCO with HoneyWorks","37o2bFuHIUk":"ALI - NEVER SAY GOODBYE feat. Mummy-D","gOagc0RUFlg":"【210】[feat. yama, ニト。] アイタリナイ / MAISONdes","M0cHair48Jg":"秋山黄色『SKETCH』","W4TOXpA7ktI":"羊文学- マヨイガ (Official Music Video)","gB3gUq5A1W0":"amazarashi『境界線』Music Video","7-h8UA7fFmg":"緑黄色社会『Party!!』Official Video / Ryokuoushoku Shakai – Party!!","8CfHTQGoPv4":"EGOIST『BANG!!!』Music Video（TVアニメ「ビルディバイド -#000000-」オープニングテーマ）","PLCO7eIJHh8":"Aimer 「あてもなく」 MUSIC VIDEO（アニメ「王様ランキング 勇気の宝箱」エンディング・テーマ）","zJRZ9ybACB4":"KANA-BOON 『Song of the Dead』Music Video【Anime『Zom 100: Bucket List of the Dead』OP Theme】","L5rL0pBzmAE":"KANA-BOON 『ぐらでーしょん feat. 北澤ゆうほ』Music Video【アニメ『山田くんとLv999の恋をする』OPテーマ】","WrXGHXh0XGU":"KID PHENOMENON | “存在証明” Music Video","nma9cvzdTOI":"the peggies「足跡」Music Video / Ashiato -Footprints - Music Video （TVアニメ『僕のヒーローアカデミア』第5期エンディングテーマ）","O3ZYjfMqAsc":"次回予告 / キタニタツヤ - Preview of Me / Tatsuya Kitani","fR7e0N1UkRI":"LiSA『Shouted Serenade』MUSiC CLiP","rOheZgDIPUs":"SUPER BEAVER「ひたむき」MV (TVアニメ『僕のヒーローアカデミア』第6期オープニングテーマ)","FpwYVKN4w2U":"Reol - '切っ先 / Edge' Music Video","O2nEirNPXPM":"SUPER BEAVER「グラデーション」MV  (映画『東京リベンジャーズ2 血のハロウィン編 -運命-』主題歌)","ikzBo9_Qdnk":"KAMAKURA STYLE / BotchiBoromaru - Music Video｜Anime「The Elusive Samurai」ED Theme","7jqVuqVQvvA":"ReoNa 『Alive』-Music Video-（TVアニメ『アークナイツ【黎明前奏/PRELUDE TO DAWN】』OPテーマ）","kQDT-FbPJUI":"タナトフォビア / キタニタツヤ – Thanatophobia / Tatsuya Kitani","0tKbJbLA1HM":"雷火 / ナナヲアカリ","K8i5pevvJjM":"wacci『愛は薬』Music Video (TVアニメ『薬屋のひとりごと』第2クールエンディングテーマ)","Cnx03FzveUg":"PEOPLE 1 “GOLD” （Official Video）","kbsRaNXfsew":"【公式】「めざせポケモンマスター -with my friends-」テレビアニメ「ポケットモンスター めざせポケモンマスター」新オープニングテーマ","Iepb3R9kW3s":"【公式】サトシ＆ゴウ「１・２・３」テレビアニメ「ポケットモンスター」オープニングテーマ"}}, ORDER = {"nj":["8yXGI3kcLsw","B1Vv1zQyR04","uwlpTFqRChQ","ck6MiZYXF6Q","vrM2mrI83uk","GV_HP7yoIyc","Pn6NvSeI8Og","Elq9yHuz4ZU","Dk9L4P1qP2g","MEAfAviN1Ms","gIwcxYidIA8","zfCXPtfCNkU","Tca6jgfhn4A","4UaUJ_cRTUA","k2FGXJo5Ifs","o1ptROZF4hY","CZdMC3KDnco","t9ERIqgb7TY","74j5EMPzZdA","-1H9bv3EG8g","BEi3tU61ixc","vyqcKf0ilNY","0c7zGU2C2mM","XCkpalH6Ppk","-jEmhjZr8RE","SXM1q0CTfew","nFigEiB9P5c","qNmi3ir7ptE","pMVpKyipkWU","2Kff0U8w-aU","V6TEcoNUmc8","-g9I2neQR7w","kdOS94IjzzE","ghrlZIMDzbM","0M4QMVQJRsw","8QWtOgBJZNc"],"jp":["ZRtdQ81jPUQ","mLW35YMzELE","YkVjY1F-Eoc","1a3b7ZpUcn4","tRwHpyOq4P4","tLQLa6lM3Us","4DxL6IKmXx4","M2cckDmNLMI","fhzKLBZJC3w","ZFoJYI7Q4iA","KpsJWFuVTdI","ipBCtl0j4O8","zejYD43HyQo","8tQiWHXSGN0","B7BxrAAXl94","3eytpBOkOFA","Jb6Zlg30rgk","zuoVd2QNxJo","NFMmSOWPj_k","R3V4sAXUJ-g","v-WcMQbXbKY","yGcm81aaTHg","kGY6N9DL4Jw","4jWzGkRsHw8","e6uOkHm8vcQ","vZUyKVE9dus","dYzgZVhiqmU","E9Dru15yq9w","tLsJQ5srVQA","QORbTrXHpsA","W3YfiVGSbus","Odv-zbpy-Y8","IEEJA1ZeQaI","Yo83M-KOc7k","ba8XoFqIJVY","Y4nEEZwckuU","2Od7QCsyqkE","LFoyXEFaz2Q","fE9trKOuT3Q","fwzRR6Bsro4","cRFSbeHXFwk","fqYFkPeYqoI","x1FV6IrjZCY","sRS8Otwbo7g","Ff7k1zxBe1I","U_Ry2dM0B34","e9RVh2bXA8M","vptdHEUZN10","ngrBbLTvjN4","AROi9sNCVKs","5whFTc6SaI8","M8LwhRkNaSQ","dfOsUNxc2Xg","PyFQzoJJz_8","e_pdE__o5D8","q-jJnCtuWiQ","a_iU8YeH944","pb_fwnVamdI","boq4EJv5YvM","7CQPvJqea-M","x60xR0TEQ88","X75Qy-GiW4Y","cL_M2MSzYQM","wlTMXFbPfKw","jn-EWfrV-PM","FKq_vltq-Vs","nkPdMQCizIQ","Jsc6bPHe4tM","l1HeItO98FI","tsh7waq3Fyo","BgaIoM0T3cQ","1zEcaGwbHZs","6SdxOgaEzDU","m7acgTuyQJE","QymnTfHHC7c","37o2bFuHIUk","gOagc0RUFlg","M0cHair48Jg","W4TOXpA7ktI","gB3gUq5A1W0","7-h8UA7fFmg","8CfHTQGoPv4","PLCO7eIJHh8","zJRZ9ybACB4","L5rL0pBzmAE","WrXGHXh0XGU","nma9cvzdTOI","O3ZYjfMqAsc","fR7e0N1UkRI","rOheZgDIPUs","FpwYVKN4w2U","O2nEirNPXPM","ikzBo9_Qdnk","7jqVuqVQvvA","kQDT-FbPJUI","0tKbJbLA1HM","K8i5pevvJjM","Cnx03FzveUg","kbsRaNXfsew","Iepb3R9kW3s"]};
+
+  var ICON = {
+    play: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.4 5.25c-1.02-.6-2.32.13-2.32 1.32v10.86c0 1.19 1.3 1.92 2.32 1.32l9.5-5.43c1-.57 1-2.07 0-2.64L8.4 5.25z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6.4" y="4.8" width="4" height="14.4" rx="1.7"/><rect x="13.6" y="4.8" width="4" height="14.4" rx="1.7"/></svg>'
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function safe(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
+
+  var banner = $('banner'), titleEl = $('title'), statusEl = $('status'), counterEl = $('counter'),
+      modeLabelEl = $('modeLabel'), playBtn = $('playBtn'), nextBtn = $('nextBtn'), shuffleBtn = $('shuffleBtn'),
+      ytmEl = $('ytm'), coverEl = $('cover'), artEl = $('art'), barEl = $('bar');
+  var segBtns = Array.prototype.slice.call(document.querySelectorAll('.seg button'));
+
+  var mode = 'nj', shuffle = true, ready = false, failed = false, player = null,
+      pendingPlay = false, hasPlayed = false, lastState = -1, errors = 0,
+      apiRequested = false, apiTimer = 0, rafId = 0, curVid = '', curSrc = '';
+
+  /* ───────── UI ───────── */
+  function setStatus(t) { statusEl.textContent = t; }
+
+  function paint() {
+    var st = (ready && player) ? safe(function () { return player.getPlayerState(); }, -1) : -1;
+    var playing = st === 1 || st === 3;
+    banner.classList.toggle('playing', playing);
+    playBtn.innerHTML = playing ? ICON.pause : ICON.play;
+    playBtn.setAttribute('aria-label', playing ? '일시정지' : '재생');
+    playBtn.title = playing ? '일시정지' : '재생';
+
+    if (failed) { setStatus('YouTube를 불러오지 못했어요 · 탭해서 다시 시도'); return; }
+    if (!ready) { setStatus('불러오는 중…'); return; }
+    if (st === 1) setStatus('지금 재생 중');
+    else if (st === 3) setStatus(hasPlayed ? '지금 재생 중' : '연결 중…');
+    else if (st === 2) setStatus('일시정지됨 · 탭하면 계속');
+    else if (st === 0) setStatus('재생 완료 · 탭하면 다시 재생');
+    else setStatus(hasPlayed ? '탭하면 계속 재생' : '탭하면 바로 재생');
+  }
+
+  function setTrackText(t, n) {
+    titleEl.textContent = t;
+    titleEl.title = t;
+    counterEl.textContent = (n || 1) + ' / ' + PLAYLISTS[mode].count;
+  }
+
+  function tidy(t) {
+    if (!t) return '';
+    var s = String(t);
+    s = s.replace(/\s*(?:\[|\(|（|【)?\s*(?:(?:official|collaboration|collab)\s+)*(?:music\s+video|mv|official\s+video|official\s+audio|lyric\s+video|performance\s+video)\s*(?:\]|\)|）|】)?\s*$/i, '');
+    s = s.replace(/\s*[\(\[（【]\s*(?:(?:official|collaboration|collab)\s+)*(?:music\s+video|mv|official\s+video|official\s+audio|lyric\s+video)\s*[\)\]）】]\s*/ig, ' ');
+    s = s.replace(/\s{2,}/g, ' ').trim();
+    return s || String(t).trim();
+  }
+
+  function setCover(vid) {
+    if (!vid) {
+      curVid = ''; curSrc = '';
+      coverEl.classList.remove('show'); artEl.classList.remove('has-art');
+      coverEl.removeAttribute('src');
+      return;
+    }
+    if (vid === curVid) return;
+    curVid = vid;
+    var src = 'https://i.ytimg.com/vi/' + encodeURIComponent(vid) + '/mqdefault.jpg';
+    if (src === curSrc) return;
+    curSrc = src;
+    coverEl.onload = function () { coverEl.classList.add('show'); artEl.classList.add('has-art'); };
+    coverEl.onerror = function () { coverEl.classList.remove('show'); artEl.classList.remove('has-art'); };
+    coverEl.src = src;
+  }
+
+  function updateYtm(vid) {
+    var pl = PLAYLISTS[mode];
+    ytmEl.href = vid
+      ? ('https://music.youtube.com/watch?v=' + encodeURIComponent(vid) + '&list=' + pl.id)
+      : ('https://music.youtube.com/playlist?list=' + pl.id);
+  }
+
+  function refreshTrack() {
+    if (!ready || !player) {
+      setTrackText(PLAYLISTS[mode].first, 1);
+      return;
+    }
+    var vd = safe(function () { return player.getVideoData(); }, null) || {};
+    var idx = safe(function () { return player.getPlaylistIndex(); }, -1);
+    var vid = vd.video_id || '';
+    var list = LOOKUP[mode] || {};
+    var order = ORDER[mode] || [];
+    var t = tidy(list[vid] || vd.title || '');
+    if (idx < 0 && vid) { var k = order.indexOf(vid); if (k >= 0) idx = k; }
+    if (!(idx >= 0)) idx = 0;
+    if (!t) t = PLAYLISTS[mode].first;
+    setTrackText(t, idx + 1);
+    setCover(vid);
+    updateYtm(vid);
+  }
+
+  function syncMode() {
+    modeLabelEl.textContent = PLAYLISTS[mode].label;
+    segBtns.forEach(function (b) {
+      var on = b.getAttribute('data-mode') === mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    curVid = ''; curSrc = '';
+    coverEl.classList.remove('show'); artEl.classList.remove('has-art');
+    coverEl.removeAttribute('src');
+    setTrackText(PLAYLISTS[mode].first, 1);
+    updateYtm('');
+  }
+
+  /* ───────── Progress line ───────── */
+  function startTick() { if (!rafId) rafId = requestAnimationFrame(tick); }
+  function stopTick() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+  function tick() {
+    rafId = 0;
+    if (ready && player) {
+      var st = safe(function () { return player.getPlayerState(); }, -1);
+      if (st === 1) {
+        var d = safe(function () { return player.getDuration(); }, 0) || 0;
+        var c = safe(function () { return player.getCurrentTime(); }, 0) || 0;
+        if (d > 0) barEl.style.transform = 'scaleX(' + Math.min(1, Math.max(0, c / d)).toFixed(4) + ')';
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+  }
+
+  /* ───────── Player actions ───────── */
+  function isPlaying() {
+    if (!ready || !player) return false;
+    var st = safe(function () { return player.getPlayerState(); }, -1);
+    return st === 1 || st === 3;
+  }
+
+  function applyShuffle() {
+    if (!ready || !player) return;
+    safe(function () { player.setShuffle(!!shuffle); });
+  }
+
+  function togglePlay() {
+    if (failed) { failed = false; apiRequested = false; ensureApi(); paint(); return; }
+    if (!ready || !player) {
+      pendingPlay = !pendingPlay;
+      if (pendingPlay) { if (!apiRequested) ensureApi(); setStatus('불러오는 중…'); }
+      return;
+    }
+    var st = safe(function () { return player.getPlayerState(); }, -1);
+    if (st === 1 || st === 3) {
+      safe(function () { player.pauseVideo(); });
+    } else {
+      errors = 0;
+      safe(function () { player.playVideo(); });
+    }
+  }
+
+  function nextTrack() {
+    if (!ready || !player) return;
+    errors = 0;
+    safe(function () { player.nextVideo(); });
+    setTimeout(refreshTrack, 400);
+  }
+
+  function toggleShuffle() {
+    shuffle = !shuffle;
+    shuffleBtn.classList.toggle('on', shuffle);
+    shuffleBtn.setAttribute('aria-pressed', shuffle ? 'true' : 'false');
+    applyShuffle();
+    if (isPlaying()) safe(function () { player.playVideo(); });
+  }
+
+  function setMode(m) {
+    if (m === mode || !PLAYLISTS[m]) return;
+    mode = m;
+    syncMode();
+    if (!ready || !player) return;
+    var pl = PLAYLISTS[mode];
+    var was = isPlaying();
+    errors = 0;
+    if (was) {
+      safe(function () { player.loadPlaylist({ list: pl.id, listType: 'playlist', index: 0 }); });
+      applyShuffle();
+      safe(function () { player.playVideo(); });
+    } else {
+      safe(function () { player.cuePlaylist({ list: pl.id, listType: 'playlist', index: 0 }); });
+      applyShuffle();
+    }
+    setTimeout(refreshTrack, 500);
+    setTimeout(refreshTrack, 1200);
+  }
+
+  /* ───────── YouTube IFrame API ───────── */
+  function ensureApi() {
+    if (ready) return;
+    if (window.YT && window.YT.Player) { createPlayer(); return; }
+    if (apiRequested) return;
+    apiRequested = true;
+    window.onYouTubeIframeAPIReady = function () { createPlayer(); };
+    var s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
+    s.onerror = function () { apiFailed(); };
+    document.head.appendChild(s);
+    apiTimer = setTimeout(function () { if (!ready) apiFailed(); }, 12000);
+  }
+
+  function apiFailed() {
+    failed = true;
+    apiRequested = false;
+    safe(function () { clearTimeout(apiTimer); });
+    paint();
+  }
+
+  function createPlayer() {
+    if (player || !(window.YT && window.YT.Player)) return;
+    player = safe(function () {
+      return new window.YT.Player('yt-host', {
+        width: 320,
+        height: 200,
+        playerVars: {
+          listType: 'playlist',
+          list: PLAYLISTS[mode].id,
+          autoplay: 0,
+          controls: 0,
+          disablekb: 1,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0,
+          iv_load_policy: 3,
+          fs: 0,
+          enablejsapi: 1,
+          hl: 'ko',
+          origin: location.origin
+        },
+        events: {
+          onReady: onReady,
+          onStateChange: onStateChange,
+          onError: onError
+        }
+      });
+    }, null);
+    if (!player) apiFailed();
+  }
+
+  function onReady() {
+    ready = true; failed = false;
+    safe(function () { clearTimeout(apiTimer); });
+    applyShuffle();
+    if (pendingPlay) {
+      pendingPlay = false; errors = 0;
+      safe(function () { player.playVideo(); });
+    }
+    refreshTrack();
+    paint();
+  }
+
+  function onStateChange(e) {
+    lastState = e && e.data;
+    if (lastState === 1) {
+      hasPlayed = true; errors = 0;
+      startTick(); refreshTrack();
+    } else if (lastState === 2) {
+      stopTick(); refreshTrack();
+    } else if (lastState === 0) {
+      stopTick();
+      barEl.style.transform = 'scaleX(1)';
+      refreshTrack();
+    } else if (lastState === 5 || lastState === -1) {
+      refreshTrack();
+    }
+    paint();
+  }
+
+  function onError(e) {
+    errors++;
+    if (ready && errors <= 4) {
+      setStatus('이 곡을 건너뛰는 중…');
+      setTimeout(function () {
+        safe(function () { player.nextVideo(); });
+        setTimeout(refreshTrack, 500);
+      }, 650);
+    } else {
+      setStatus('재생할 수 없어요 · YouTube Music에서 열어 주세요');
+    }
+  }
+
+  /* ───────── Events ───────── */
+  banner.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('button, a')) return;
+    togglePlay();
+  });
+  banner.addEventListener('keydown', function (e) {
+    if ((e.key === ' ' || e.key === 'Enter') && e.target === banner) { e.preventDefault(); togglePlay(); }
+  });
+  playBtn.addEventListener('click', function (e) { e.stopPropagation(); togglePlay(); });
+  nextBtn.addEventListener('click', function (e) { e.stopPropagation(); nextTrack(); });
+  shuffleBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleShuffle(); });
+  segBtns.forEach(function (b) {
+    b.addEventListener('click', function (e) { e.stopPropagation(); setMode(b.getAttribute('data-mode')); });
+  });
+  ytmEl.addEventListener('click', function (e) { e.stopPropagation(); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && isPlaying()) startTick();
+  });
+
+  /* ───────── Boot ───────── */
+  syncMode();
+  shuffleBtn.classList.add('on');
+  shuffleBtn.setAttribute('aria-pressed', 'true');
+  paint();
+  ensureApi();
+})();
+</script>
+</body>
+</html>
