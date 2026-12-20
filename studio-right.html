@@ -481,6 +481,29 @@
     .side { margin-left: 2px; }
   }
 
+  /* ── Floating mini badge over the photo (visible on short embeds where the mood bar is hidden) ── */
+  .photo-badge {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 3; display: inline-flex; align-items: center; gap: 5px;
+    height: 24px; padding: 0 10px 0 8px; border-radius: 999px;
+    background: rgba(255, 255, 255, .74);
+    border: 1px solid rgba(255, 255, 255, .92);
+    -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: 0 6px 14px -8px rgba(99, 102, 241, .50), 0 1px 4px rgba(100, 116, 139, .14), 0 1px 0 rgba(255, 255, 255, .9) inset;
+    font-size: 10px; font-weight: 800; letter-spacing: .1em; color: #4c5d84;
+    white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;
+  }
+  .photo-badge .pb-dday {
+    background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 52%, #f472b6 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    letter-spacing: .02em; font-weight: 900;
+  }
+  .photo-badge .pb-bunny { font-size: 12px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(99, 102, 241, .28)); }
+  .photo-badge .pb-dot { color: rgba(100, 116, 139, .55); letter-spacing: 0; }
+  @media (min-height: 461px) {
+    .photo-badge { display: none; }
+  }
+
   /* ── Short embeds (e.g. Notion default 320px height): keep the stack tight, faces clear ── */
   @media (max-height: 460px) {
     .app { gap: 8px; }
@@ -531,6 +554,13 @@
     </div>
 
     <div class="band" aria-hidden="true"></div>
+
+    <div class="photo-badge" aria-hidden="true">
+      <span class="pb-bunny">🐰</span>
+      <span>2027 STUDIO</span>
+      <span class="pb-dot">·</span>
+      <span class="pb-dday" id="ddayMini">D-12</span>
+    </div>
 
 <div class="sheet">
       <div class="logseg" role="tablist" aria-label="날짜별 기록">
@@ -706,7 +736,16 @@
   var ddEl = document.getElementById('ddayBadge');
   if (ddEl) {
     var diff = Math.round((Date.UTC(2027, 0, 1) - Date.UTC(y, m, d)) / 86400000);
-    ddEl.textContent = diff > 0 ? ('D-' + diff) : (diff === 0 ? 'D-DAY' : 'D+' + (-diff));
+    var txt = diff > 0 ? ('D-' + diff) : (diff === 0 ? 'D-DAY' : 'D+' + (-diff));
+    ddEl.textContent = txt;
+    var miniEl = document.getElementById('ddayMini');
+    if (miniEl) miniEl.textContent = txt;
+  } else {
+    var miniEl2 = document.getElementById('ddayMini');
+    if (miniEl2) {
+      var diff2 = Math.round((Date.UTC(2027, 0, 1) - Date.UTC(y, m, d)) / 86400000);
+      miniEl2.textContent = diff2 > 0 ? ('D-' + diff2) : (diff2 === 0 ? 'D-DAY' : 'D+' + (-diff2));
+    }
   }
 })();
 </script>
